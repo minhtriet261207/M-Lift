@@ -9,6 +9,12 @@
 - **Ghi buổi tập**: mẫu Push / Pull / Legs / Upper / Lower / Full body, lặp lại buổi trước, hiện số liệu lần trước, đồng hồ nghỉ giữa set.
 - **Lịch tập gợi ý**: Jeff Nippard Upper/Lower 2 giờ (4 buổi, nghỉ theo từng bài), Upper/Lower 4 buổi và Upper/Lower Infinity (xoay vòng, ít set, RIR 0–2, nghỉ khi cần), cùng Push/Pull/Legs 6 buổi và Full body 3 buổi. App cho biết hôm nay tập gì và đánh dấu các ngày đã tập trong tuần.
 - **Gợi ý mức tạ** cho từng set theo phong độ: đạt đỉnh khoảng reps ở mọi set thì tăng tạ, chưa đạt đáy thì giảm nhẹ, còn lại giữ tạ và thêm 1 rep. Gợi ý tự chỉnh trong buổi theo set vừa làm; bài mới được ước tính từ sức mạnh nhóm cơ.
+- **Cài như app thật (PWA)**: thêm vào màn hình chính, mở toàn màn hình, chạy offline ở phòng gym.
+- **Set khởi động và tính đĩa**: tự tính các set khởi động từ mức tạ làm việc, và số đĩa mỗi bên thanh đòn.
+- **Set mỗi nhóm cơ trong tuần**: đếm kiểu "phân đoạn" (nhóm phụ tính 0,5) theo Pelland và cộng sự (2024), so với khoảng nên đạt.
+- **RIR từng set và deload**: ghi còn mấy rep, gợi ý mức tạ dùng RIR; phát hiện bài chững lại và gợi ý tuần nhẹ.
+- **Cân nặng cơ thể**: biểu đồ, thay đổi 30 ngày; hạng tự tính lại theo lần cân mới nhất.
+- **Hướng dẫn form** cho từng bài, kèm link video YouTube.
 - **Hơn 40 bài tập** có chuẩn xếp hạng, và bài tập tự tạo.
 - **XP và cấp độ**: 50 XP mỗi buổi, 10 XP mỗi set, 25 XP mỗi kỷ lục cá nhân.
 - **Chuỗi tuần**: tăng khi bạn đạt mục tiêu số buổi trong tuần. Lịch tập 12 tuần.

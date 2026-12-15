@@ -6,6 +6,8 @@
 <title>M Lift</title>
 <meta name="claude:search" content="M Lift is a gamified gym workout tracker in Vietnamese. You log sets of weight and reps, and every muscle group earns a rank from Sắt up to M-Elite based on estimated one-rep max relative to bodyweight, with XP levels, weekly streaks, a rest timer, progress charts and achievement badges. It looks like a light sky-blue mobile fitness app with glowing hexagon rank emblems, a front-and-back body map colored by muscle rank, a strength radar chart and a blue accent, in the spirit of ranked lifting apps.">
 <meta name="theme-color" content="#d6ebfd">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="M Lift">
+<script>if(/github\.io$|^localhost$/.test(location.hostname))document.write('<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png">')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -171,6 +173,19 @@ body.resting #toast{bottom:calc(170px + env(safe-area-inset-bottom))}
 .sug.up{background:rgba(46,196,140,.1);border-color:rgba(46,196,140,.3)}.sug.up b{color:#16865a}
 .sug.dn{background:rgba(255,190,60,.08);border-color:rgba(255,190,60,.28)}.sug.dn b{color:#9a6200}
 .set input.sg::placeholder{color:#3d8fdc;opacity:.9}
+.plt{font-size:13px;color:var(--ink)!important;margin-top:4px}
+.wu{margin-top:8px;padding:10px 12px;border-radius:14px;border:1px dashed rgba(20,80,140,.25);display:grid;gap:3px;font-size:14px}.wu b{font-size:13px;color:var(--mu)}.wu i{font-style:normal;color:var(--mu);font-size:13px}
+.rirq{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0 6px 32px;font-size:13px;color:var(--mu)}
+.rirq button{min-height:36px;min-width:40px;padding:0 10px;background:var(--soft);font-weight:800;color:var(--ink);border-radius:10px}
+.rirb{display:inline-block;font-size:12px;font-weight:800;color:#1565c0;background:rgba(30,136,229,.12);padding:2px 8px;border-radius:99px}
+.exf button[aria-pressed=true]{background:rgba(30,136,229,.16);color:#1565c0}
+.vol{display:grid;gap:14px}.vrow{display:grid;gap:6px;font-size:14px}.vtop{display:grid;grid-template-columns:minmax(0,1fr) auto 64px;gap:10px;align-items:baseline}
+.vtrack{position:relative;height:12px;border-radius:99px;background:rgba(20,80,140,.08);overflow:hidden}
+.vtrack .zone{position:absolute;top:0;bottom:0;background:rgba(22,134,90,.14)}
+.vtrack i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--grad);transform-origin:left;animation:grow .9s both}
+.vst{font-size:12px;font-weight:800;text-align:right;padding:2px 0}.vst.lo{color:#9a6200}.vst.ok{color:#16865a}.vst.hi{color:#1565c0}
+.ins{display:flex;gap:12px;align-items:center;margin-top:16px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid var(--ln);text-align:left;width:100%}
+.dl{background:rgba(255,190,60,.12);border-color:rgba(200,140,0,.3)}
 .exf{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .exf button{font-size:14px;min-height:40px}
 .pick{display:grid;gap:6px;margin-top:12px}
@@ -238,6 +253,61 @@ const PROGS=[
 {id:'ppl',name:'Push/Pull/Legs 6 buổi',src:'Mẫu của M Lift',note:'Mỗi nhóm cơ tập 2 lần mỗi tuần, nghỉ Chủ nhật.',week:['push','pull','legs','push','pull','legs',null]},
 {id:'fb3',name:'Full body 3 buổi',src:'Mẫu của M Lift',note:'Ít thời gian, hợp người mới: thứ Hai, Tư, Sáu.',week:['fa',null,'fb',null,'fa',null,null]}
 ];
+// form cues (Vietnamese) per exercise
+const GUIDE={bench:['Xếp bả vai ra sau và xuống, giữ suốt set.','Hạ thanh chạm giữa ngực dưới, khuỷu ~45–70° so với thân.','Chân bám sàn, đẩy thanh lên hơi chéo về phía mặt.'],
+incline:['Ghế nghiêng 30–45°.','Hạ thanh xuống ngực trên, ngay dưới xương đòn.','Giữ bả vai ép vào ghế, không nhún vai khi đẩy.'],
+dbbench:['Hạ tạ sâu tới khi ngực căng, tạ ngang ngực.','Khuỷu hơi khép, không dang thẳng 90°.','Đẩy lên và hơi chụm, không đập tạ vào nhau.'],
+chestpress:['Chỉnh ghế để tay cầm ngang ngực giữa.','Giữ lưng và bả vai áp vào đệm.','Về chậm 2–3 giây để ngực giãn hết.'],
+dips:['Người hơi nghiêng tới trước để dồn vào ngực.','Hạ tới khi vai ngang hoặc thấp hơn khuỷu một chút nếu vai thoải mái.','Không nhún vai lên tai ở đáy.'],
+pushup:['Thân thẳng một đường từ đầu tới gót.','Tay rộng hơn vai một chút, khuỷu ~45°.','Ngực gần chạm sàn mỗi rep.'],
+fly:['Khuỷu hơi cong và giữ nguyên góc suốt set.','Mở tay rộng tới khi ngực căng, không hạ quá vai.','Ép tay vào trước ngực như ôm một cái cây.'],
+deadlift:['Thanh sát ống quyển, giữa bàn chân.','Siết lưng, hít căng bụng trước khi kéo.','Đẩy sàn bằng chân, thanh đi thẳng đứng sát người.'],
+row:['Gập người ~45°, lưng thẳng.','Kéo thanh về bụng dưới, khuỷu đi ra sau.','Không giật người để lấy đà.'],
+pullup:['Tay rộng hơn vai một chút.','Bắt đầu từ treo thẳng tay, kéo tới cằm qua xà.','Kéo khuỷu xuống về phía hông, hạ chậm.'],
+chinup:['Lòng bàn tay hướng về mặt, rộng bằng vai.','Treo thẳng tay ở đáy mỗi rep.','Ngực hướng lên xà, không đung đưa.'],
+latpull:['Kẹp đùi chắc dưới đệm.','Kéo thanh về ngực trên, người hơi ngả sau.','Nghĩ kéo khuỷu xuống, để tay chỉ là cái móc.'],
+cablerow:['Ngồi thẳng, ngực mở.','Kéo tay cầm về bụng, ép bả vai.','Cho bả vai trượt về trước khi duỗi để lưng giãn hết.'],
+dbrow:['Một tay một gối chống ghế, lưng song song sàn.','Kéo tạ về hông theo đường cong.','Hạ hết tầm để lưng giãn.'],
+ohp:['Đứng siết mông và bụng, không ưỡn lưng.','Thanh đi thẳng lên, đầu lùi nhẹ cho thanh qua.','Khóa tay trên đầu, thanh ở trên giữa bàn chân.'],
+dbpress:['Ngồi ghế gần thẳng đứng.','Hạ tạ tới ngang tai hoặc thấp hơn.','Đẩy lên, không đập tạ vào nhau.'],
+lateral:['Hơi nghiêng người tới trước.','Nâng tạ ra hai bên tới ngang vai, dẫn bằng khuỷu.','Không vung người, hạ chậm.'],
+facepull:['Dây cáp cao ngang mặt.','Kéo về phía trán, tách hai đầu dây ra.','Kết thúc với tay ở hai bên đầu, khuỷu cao.'],
+cablelat:['Cáp ở thấp, đứng bên cạnh máy.','Nâng tay ra ngang vai, giữ căng suốt chuyển động.','Đứng lệch người ra xa máy để cơ vai giãn ở đáy.'],
+reardelt:['Tay cầm ngang vai, khuỷu hơi cong.','Mở tay ra sau bằng vai sau, không kéo bằng lưng.','Dừng khi tay ngang thân, về chậm.'],
+bbcurl:['Khuỷu cố định hai bên thân.','Cuộn thanh lên, không đẩy hông lấy đà.','Hạ hết tầm, duỗi thẳng tay.'],
+dbcurl:['Xoay cổ tay ngửa lên khi cuộn.','Khuỷu không đưa ra trước quá nhiều.','Hạ chậm 2–3 giây.'],
+hammer:['Lòng bàn tay hướng vào nhau suốt set.','Cuộn về phía vai đối diện hoặc thẳng lên.','Giữ khuỷu sát thân.'],
+preacher:['Nách sát mép đệm.','Hạ gần duỗi thẳng nhưng có kiểm soát.','Không nhấc khuỷu khỏi đệm.'],
+cablecurl:['Đứng thẳng, khuỷu cố định.','Cáp giữ căng cả ở đáy lẫn đỉnh.','Ép tay trước 1 giây ở đỉnh.'],
+bayesian:['Quay lưng về máy, cáp thấp, tay ra sau thân.','Cuộn lên mà không đưa khuỷu ra trước.','Tay trước giãn mạnh ở đáy, đó là điểm mạnh của bài.'],
+cgbench:['Tay rộng bằng vai, không hẹp hơn.','Khuỷu khép sát thân.','Hạ thanh xuống ngực dưới.'],
+pushdown:['Khuỷu sát hai bên thân, không xê dịch.','Đẩy xuống tới duỗi thẳng tay.','Về chậm tới khi tay hơi qua 90°.'],
+skull:['Hạ thanh về sau đầu, không phải lên trán.','Khuỷu hướng lên trần, giữ cố định.','Duỗi tay hết ở đỉnh.'],
+ohext:['Tay ở trên đầu, khuỷu hướng về trước.','Hạ tạ sau đầu thật sâu để tay sau giãn.','Duỗi lên, không ưỡn lưng.'],
+squat:['Chân rộng bằng vai, mũi chân hơi mở.','Hít căng bụng, ngồi xuống tới đùi ngang hoặc thấp hơn gối.','Gối đi theo hướng mũi chân, đẩy lên bằng cả bàn chân.'],
+frontsq:['Thanh tựa trên vai trước, khuỷu cao.','Thân giữ thẳng đứng.','Ngồi sâu, gối đi qua mũi chân là bình thường.'],
+legpress:['Chân giữa bàn đạp, rộng bằng vai.','Hạ tới khi hông bắt đầu cuộn khỏi đệm thì dừng.','Không khóa gối ở đỉnh.'],
+rdl:['Gối hơi cong, giữ nguyên góc.','Đẩy hông ra sau, thanh trượt sát đùi.','Hạ tới khi đùi sau căng, thường dưới gối.'],
+lunge:['Bước dài vừa phải, gối sau gần chạm sàn.','Thân hơi nghiêng trước để dồn vào mông.','Đẩy lên bằng gót chân trước.'],
+legext:['Đầu gối thẳng hàng trục máy.','Duỗi thẳng chân, ép đùi trước 1 giây.','Hạ chậm, không để tạ rơi.'],
+legcurl:['Đầu gối thẳng hàng trục máy.','Cuộn hết tầm, không nhấc hông.','Về chậm 2–3 giây.'],
+calf:['Hạ gót sâu tới khi bắp chân giãn hết.','Dừng 1 giây ở đáy để bỏ lực nảy.','Nhón lên cao nhất có thể.'],
+hacksq:['Lưng áp sát đệm.','Chân giữa bàn đạp, xuống sâu.','Đẩy lên bằng cả bàn chân, không khóa gối.'],
+adduct:['Ngồi thẳng, mở chân tới mức thoải mái.','Ép chân vào bằng đùi trong.','Về chậm.'],
+wristcurl:['Cẳng tay tựa ghế, cổ tay ra ngoài mép.','Hạ tạ hết tầm, cuộn cổ tay lên.','Tầm ngắn, rep nhiều, nhịp đều.'],
+hipthrust:['Mép ghế ngay dưới bả vai.','Cằm cúi, đẩy hông lên tới thân song song sàn.','Siết mông 1 giây ở đỉnh.'],
+bss:['Chân sau gác ghế, chân trước đủ xa.','Thân nghiêng trước nhẹ để dồn vào mông.','Hạ thẳng xuống, gối sau gần chạm sàn.'],
+abduct:['Ngồi thẳng hoặc hơi nghiêng trước.','Mở chân ra bằng mông.','Về chậm, không để tạ đập.'],
+kickback:['Dây cáp ở cổ chân, người hơi gập.','Đá chân ra sau bằng mông, không ưỡn lưng.','Ép mông ở cuối chuyển động.'],
+crunch:['Quỳ, tay giữ dây cạnh đầu.','Cuộn cột sống, đưa khuỷu về phía đùi.','Hông giữ yên, không ngồi xuống.'],
+hlr:['Treo thẳng tay, không đung đưa.','Cuộn hông lên, không chỉ nhấc chân.','Hạ chậm.'],
+abwheel:['Bắt đầu quỳ, siết bụng.','Lăn ra xa tới khi còn giữ được lưng phẳng.','Kéo về bằng bụng, không bằng hông.'],
+plankw:['Giữ tạ trước ngực.','Cuộn người lên từng đốt sống.','Hạ chậm, không thả rơi.']};
+// secondary muscle groups for fractional set counting (indirect set = 0.5)
+const SEC={bench:['triceps','shoulders'],incline:['triceps','shoulders'],dbbench:['triceps','shoulders'],chestpress:['triceps','shoulders'],dips:['triceps','shoulders'],pushup:['triceps','shoulders'],cgbench:['chest','shoulders'],ohp:['triceps'],dbpress:['triceps'],pullup:['biceps'],chinup:['biceps'],latpull:['biceps'],row:['biceps','shoulders'],cablerow:['biceps','shoulders'],dbrow:['biceps'],deadlift:['legs','glutes'],rdl:['glutes'],squat:['glutes'],frontsq:['glutes'],hacksq:['glutes'],legpress:['glutes'],lunge:['glutes'],bss:['legs'],hipthrust:['legs']};
+const BAR=new Set(['bench','incline','cgbench','squat','frontsq','deadlift','rdl','row','ohp','hipthrust','bbcurl','skull']);
+// weekly fractional-set ranges per muscle [low, high]
+const VT={chest:[10,20],back:[10,20],shoulders:[8,20],biceps:[6,16],triceps:[6,16],legs:[12,22],glutes:[6,16],core:[4,12]};
 const WD=['T2','T3','T4','T5','T6','T7','CN'],WDL=['thứ Hai','thứ Ba','thứ Tư','thứ Năm','thứ Sáu','thứ Bảy','Chủ nhật'];
 const TPL=[
 ['Push','Ngực, vai, tay sau',['bench','ohp','incline','lateral','pushdown']],
@@ -252,7 +322,7 @@ const TIERS=[['Sắt',0,'#8a9399'],['Đồng',20,'#c07a43'],['Bạc',35,'#aab7c2
 const ROMAN=['I','II','III'];
 
 const LS={get(k,d){try{const v=localStorage.getItem('mlift.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mlift.'+k,JSON.stringify(v))}catch(e){}}};
-let S={profile:LS.get('profile',null),workouts:LS.get('workouts',[]),active:LS.get('active',null),gone:LS.get('gone',[])};
+let S={bwlog:LS.get('bwlog',[]),profile:LS.get('profile',null),workouts:LS.get('workouts',[]),active:LS.get('active',null),gone:LS.get('gone',[])};
 let tab='home',rest=null,pick={q:'',g:'all'},cloud=null,detail=null;
 
 const P=()=>S.profile||{name:'',sex:'m',bw:70,unit:'kg',goal:3,rest:90,custom:[]};
@@ -300,7 +370,10 @@ function stats(){
   const now=wstart(Date.now()),goal=p.goal||3,W=7*864e5;
   let k=(weeks[now]||0)>=goal?now:now-W,streak=0;
   while((weeks[k]||0)>=goal){streak++;k=wstart(k-W+36e5*12)}
-  return{best,hist,days,vol,sets,prs,xp,early,groups,ranked,overall,streak,thisWeek:weeks[now]||0,goal,count:S.workouts.length};
+  const wk={};GROUPS.forEach(([g])=>wk[g]=0);
+  for(const w of S.workouts)if(w.start>=now)for(const e of w.ex){const x=exById(e.id),n=e.sets.length;wk[x.g]+=n;(SEC[e.id]||[]).forEach(g=>wk[g]+=n*.5)}
+  const stall=Object.keys(hist).filter(id=>{const h=hist[id];if(h.length<4)return false;const r=h.slice(-3),b=Math.max(...h.slice(0,-3).map(q=>q.v));return Math.max(...r.map(q=>q.v))<=b*1.005&&h[h.length-1].t>Date.now()-21*864e5});
+  return{best,hist,days,vol,sets,prs,xp,early,groups,ranked,overall,streak,thisWeek:weeks[now]||0,goal,count:S.workouts.length,wk,stall};
 }
 
 const BADGES=[
@@ -327,7 +400,7 @@ const badgeIco=(i,on)=>`<svg viewBox="0 0 40 40" width="46" height="46" aria-hid
 const badgeIco_x=(i,on)=>`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${on?'var(--acc)':'var(--soft)'}"/><circle cx="20" cy="20" r="13" fill="none" stroke="${on?'#fff':'var(--mu)'}" stroke-opacity=".6" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-size="14" font-weight="800" fill="${on?'#fff':'var(--mu)'}" font-family="Be Vietnam Pro,sans-serif">${i+1}</text></svg>`;
 
 /* ---------- saving ---------- */
-function saveLocal(){LS.set('profile',S.profile);LS.set('workouts',S.workouts);LS.set('gone',S.gone)}
+function saveLocal(){LS.set('profile',S.profile);LS.set('workouts',S.workouts);LS.set('gone',S.gone);LS.set('bwlog',S.bwlog)}
 function saveActive(){LS.set('active',S.active)}
 function put(id,v){if(cloud)cloud.db.doc(cloud.base+'/'+id).set(v).catch(()=>setSync('Lỗi đồng bộ'))}
 function drop(id){if(cloud)cloud.db.doc(cloud.base+'/'+id).delete().catch(()=>{})}
@@ -343,9 +416,10 @@ async function connect(){
     const base='data/users/'+id,snap=await db.collection(base).get();
     done=true;clearTimeout(tm);cloud={db,base};
     let prof=null;const ws=[];
-    snap.docs.forEach(d=>{const v=d.data();if(v?.kind==='profile')prof=v;else if(v?.kind==='w'&&!S.gone.includes(v.id))ws.push(v)});
+    const bws=[];snap.docs.forEach(d=>{const v=d.data();if(v?.kind==='profile')prof=v;else if(v?.kind==='w'&&!S.gone.includes(v.id))ws.push(v);else if(v?.kind==='bw'&&!S.gone.includes(v.id))bws.push(v)});
+    {const m=new Map(bws.map(b=>[b.id,b]));S.bwlog.forEach(b=>{if(!m.has(b.id)){m.set(b.id,b);put(b.id,b)}});S.bwlog=[...m.values()].sort((a,b)=>a.t-b.t)}
     if(!prof&&!ws.length){
-      if(!snap.metadata?.fromCache){if(S.profile)put('profile',{...S.profile,kind:'profile'});S.workouts.forEach(w=>put(w.id,w))}
+      if(!snap.metadata?.fromCache){if(S.profile)put('profile',{...S.profile,kind:'profile'});S.workouts.forEach(w=>put(w.id,w));S.bwlog.forEach(b=>put(b.id,b))}
     }else{
       const m=new Map(ws.map(w=>[w.id,w]));
       S.workouts.forEach(w=>{if(!m.has(w.id)){m.set(w.id,w);put(w.id,w)}});
@@ -370,6 +444,7 @@ function ask(text,ok,fn,danger){confirmFn=fn;sheet(`<h3 style="font-size:22px">$
 function render(){
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#view').innerHTML=tab==='home'?vHome():tab==='train'?vTrain():tab==='log'?vLog():vMe();
+  if(tab==='me')drawBw();
   tick();
 }
 
@@ -389,7 +464,7 @@ function vHome(){
   <div class="xp" role="img" aria-label="Tiến độ cấp"><i style="width:${Math.max(3,Math.round(lv.f*100))}%"></i></div>
   <p class="mu sm num" style="margin:0">${s.xp} XP · còn ${lv.need} XP lên cấp ${lv.L+1}</p></div></div>
   <div class="chips"><div>${ICO.fire}<b class="num">${s.streak}</b><span>tuần liền đạt mục tiêu</span></div><div>${ICO.cal}<b class="num">${s.thisWeek}/${s.goal}</b><span>buổi tuần này</span></div><div>${ICO.db}<b class="num">${s.count}</b><span>tổng số buổi</span></div></div>
-  </div></section>`+todayCard()+homeBody(s);
+  </div></section>`+installCard()+todayCard()+homeBody(s);
 }
 function radar(s){
   const W=360,H=330,cx=W/2,cy=H/2+4,R=118,n=8,ang=i=>-Math.PI/2+i*2*Math.PI/n,pt=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];
@@ -402,6 +477,12 @@ function radar(s){
   s.groups.forEach((g,i)=>{const[x,y]=pt(i,R*Math.max(.04,sc[i]/100)),[lx,ly]=pt(i,R+26),t=g.top?tierOf(g.top.sc):null,col=t?TIERS[t.i][2]:'#6d7f83';
     o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${lx.toFixed(1)}" y="${(ly-2).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2a44">${g.n}</text><text x="${lx.toFixed(1)}" y="${(ly+13).toFixed(1)}" text-anchor="middle" font-size="12" fill="${t?col:'#8aa3bb'}">${t?TIERS[t.i][0]:'—'}</text>`});
   return o+'</svg>';
+}
+function installCard(){
+  if(!/github\.io$/.test(location.hostname))return '';
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone||LS.get('nohint',0))return '';
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  return `<div class="wrap"><div class="ins" style="margin:0 0 12px"><img src="icons/icon-192.png" width="44" height="44" alt="" style="border-radius:10px"><span style="flex:1"><b>Cài M Lift lên màn hình chính</b><br><span class="mu sm">${ios?'Trong Safari bấm Chia sẻ, rồi "Thêm vào MH chính". App sẽ mở toàn màn hình và chạy cả khi mất mạng.':'Mở toàn màn hình, có icon riêng và chạy cả khi mất mạng.'}</span></span>${!ios&&window.__bip?'<button class="btn" data-act="install">Cài</button>':''}<button class="ghost" data-act="nohint" aria-label="Ẩn">✕</button></div></div>`;
 }
 function todayCard(){
   if(S.active)return `<div class="wrap"><button class="tday" data-tab="train"><span><b>Đang tập dở${S.active.title?': '+esc(S.active.title):''}</b><br><span class="mu sm">Bấm để tiếp tục</span></span><i>›</i></button></div>`;
@@ -454,6 +535,9 @@ function homeBody(s){
   const b=BADGES.map((x,i)=>{const on=x[2](s);return `<div class="bd${on?'':' off'}">${badgeIco(i,on)}<div><b>${x[0]}</b><span>${x[1]}</span></div></div>`}).join('');
   const got=BADGES.filter(x=>x[2](s)).length;
   return `<div class="wrap"><h2>Hồ sơ sức mạnh</h2><div class="card" id="prof" style="text-align:center"><div class="seg"><button data-act="hv" data-v="body" aria-pressed="${hv==='body'}">Bản đồ cơ</button><button data-act="hv" data-v="radar" aria-pressed="${hv==='radar'}">Radar</button></div>${hv==='body'?bodyMap(s)+'<p class="mu sm" style="margin:10px 0 0">Màu theo hạng từng nhóm cơ. Chạm vào cơ để xem chi tiết.</p>':'<div class="radar">'+radar(s)+'</div><p class="mu sm" style="margin:6px 0 0">Càng ra xa tâm, nhóm cơ càng mạnh so với cân nặng của bạn.</p>'}</div>
+  <h2>Set tuần này</h2><div class="card"><div class="vol">${GROUPS.map(([g,n])=>{const v=s.wk[g],[a,b2]=VT[g],max=Math.max(b2*1.3,v),st=v<a?'lo':v<=b2?'ok':'hi';
+    return `<div class="vrow"><div class="vtop"><b>${n}</b><span class="num">${v.toLocaleString('vi-VN')} <span class="mu">/ ${a}–${b2}</span></span><span class="vst ${st}">${st==='lo'?'Thiếu':st==='ok'?'Đạt':'Nhiều'}</span></div><div class="vtrack"><span class="zone" style="left:${a/max*100}%;width:${(b2-a)/max*100}%"></span><i style="width:${Math.min(100,v/max*100)}%"></i></div></div>`}).join('')}</div>
+  <p class="mu sm" style="margin:12px 0 0">Đếm set "phân đoạn": nhóm cơ chính tính 1 set, nhóm phụ (ví dụ tay sau khi bench) tính 0,5. Cách đếm này dự đoán tăng cơ tốt nhất trong phân tích tổng hợp của Pelland và cộng sự (2024). Vùng xanh là khoảng nên đạt mỗi tuần; trên mức đó vẫn có lợi nhưng tăng chậm dần.</p></div>
   <h2>Thứ hạng nhóm cơ</h2><div class="mg">${rows}</div>
   <h2>12 tuần gần nhất</h2><div class="card"><div class="heat" aria-label="Lịch tập 12 tuần">${cells}</div><p class="mu sm" style="margin:10px 0 0">Mỗi cột là một tuần, từ thứ Hai đến Chủ nhật. Ô viền trắng là hôm nay.</p></div>
   <h2>Thành tích · ${got}/${BADGES.length}</h2><div class="badges">${b}</div><div style="height:24px"></div></div>`;
@@ -491,27 +575,36 @@ function lastSets(id){for(let i=S.workouts.length-1;i>=0;i--){const e=S.workouts
 function repRange(e,x){const m=String(e.r||'').match(/(\d+)\D+(\d+)/);return m?[+m[1],+m[2]]:(x.e>=1&&!/mỗi tay/.test(x.name)?[6,10]:[8,12])}
 function wStep(x){const big=LOWER[x.g]&&x.e>=1.5,comp=x.e>=1&&!/mỗi tay/.test(x.name);return lb()?(big?10:5):(big?5:comp?2.5:2)}
 function wRound(kg,x){const st=lb()?5:(x.e>=1&&!/mỗi tay/.test(x.name)?2.5:1);return fromU(Math.max(0,Math.round(toU(kg)/st)*st))}
+const inDeload=()=>(P().deload||0)>Date.now();
+function dl(o,x){if(!inDeload())return o;return{...o,w:wRound(o.w*.9,x),up:0,dn:1,why:'Tuần nhẹ (deload): giảm ~10% tạ, dừng khi còn 3–4 reps. '+o.why}}
 function baseSug(e,st){
   const x=exById(e.id),[lo,hi]=repRange(e,x),last=lastSets(e.id),inc=fromU(wStep(x));
   if(last&&last.length){
     const top=Math.max(...last.map(q=>+q.w||0)),work=last.filter(q=>(+q.w||0)>=top*.97),mn=Math.min(...work.map(q=>+q.r)),mx=Math.max(...work.map(q=>+q.r));
-    if(mn>=hi)return{w:wRound(top+inc,x),r:lo,up:1,why:`Lần trước làm ${hi}+ reps ở mọi set với ${fw(top)} ${U()}, tăng ${fw(inc)} ${U()}.`};
-    if(mx<lo)return{w:wRound(top*.92,x),r:lo,dn:1,why:`Lần trước chưa đạt ${lo} reps với ${fw(top)} ${U()}, giảm nhẹ để tập đúng khoảng ${lo}–${hi}.`};
-    const r=Math.min(hi,mn+1);return{w:wRound(top,x),r,why:`Giữ ${fw(top)} ${U()}, cố thêm 1 rep (mục tiêu ${r}). Đạt ${hi} reps mọi set thì lần sau tăng tạ.`};
+    const qs=work.map(q=>q.q).filter(q=>q!=null),aq=qs.length?qs.reduce((a,b)=>a+b,0)/qs.length:null,h=st.hist[e.id]||[];
+    const stalled=st.stall.includes(e.id);
+    if(mn>=hi)return dl({w:wRound(top+inc,x),r:lo,up:1,why:`Lần trước làm ${hi}+ reps ở mọi set với ${fw(top)} ${U()}, tăng ${fw(inc)} ${U()}.`},x);
+    if(aq!=null&&aq>=3&&mn>=lo)return dl({w:wRound(top+inc,x),r:lo,up:1,why:`Lần trước còn dư ~${Math.round(aq)} reps (RIR ${Math.round(aq)}), quá xa thất bại để kích thích tối đa. Tăng ${fw(inc)} ${U()}.`},x);
+    if(stalled)return dl({w:wRound(top*.9,x),r:lo,dn:1,why:`1RM ước tính không tăng sau 3 buổi gần nhất. Giảm 10% rồi xây lại; nếu nhiều bài cùng chững, cân nhắc tuần nhẹ (deload).`},x);
+    if(mx<lo)return dl({w:wRound(top*.92,x),r:lo,dn:1,why:`Lần trước chưa đạt ${lo} reps với ${fw(top)} ${U()}, giảm nhẹ để tập đúng khoảng ${lo}–${hi}.`},x);
+    const r=Math.min(hi,mn+1);return dl({w:wRound(top,x),r,why:`Giữ ${fw(top)} ${U()}, cố thêm 1 rep (mục tiêu ${r}). Đạt ${hi} reps mọi set thì lần sau tăng tạ.`},x);
   }
   if(x.e&&S.profile){const g=st.groups.find(q=>q.g===x.g),sc=g&&g.top?g.top.sc:st.overall;
-    if(sc!=null){const v=sc/100*elite(x)*P().bw,w=(v/(1+(lo+3)/30)-x.bw*P().bw)*.92;return{w:wRound(Math.max(0,w),x),r:lo,est:1,why:`Bài mới: ước tính từ sức mạnh nhóm ${GN[x.g].toLowerCase()} của bạn, để dư 2–3 reps. Set đầu thấy nhẹ hay nặng thì app tự chỉnh set sau.`}}}
+    if(sc!=null){const v=sc/100*elite(x)*P().bw,w=(v/(1+(lo+3)/30)-x.bw*P().bw)*.92;return dl({w:wRound(Math.max(0,w),x),r:lo,est:1,why:`Bài mới: ước tính từ sức mạnh nhóm ${GN[x.g].toLowerCase()} của bạn, để dư 2–3 reps. Set đầu thấy nhẹ hay nặng thì app tự chỉnh set sau.`},x)}}
   return null;
 }
 function setSug(e,si,b){
   if(!b)return null;const x=exById(e.id),[lo,hi]=repRange(e,x),inc=fromU(wStep(x));
   let p=null;for(let i=si-1;i>=0;i--)if(e.sets[i].done){p=e.sets[i];break}
   if(!p)return{w:b.w,r:b.r};
-  const w=+p.w||0,r=+p.r;
-  if(r>=hi+2)return{w:wRound(w+inc,x),r:lo,adj:'up'};
-  if(r<lo-1)return{w:wRound(w*.93,x),r:lo,adj:'dn'};
+  const w=+p.w||0,r=+p.r,q=p.q;
+  if(inDeload())return{w,r:Math.max(lo,Math.min(hi,r))};
+  if(r>=hi+2||(q!=null&&q>=4&&r>=lo))return{w:wRound(w+inc,x),r:lo,adj:'up'};
+  if(r<lo-1||(q===0&&r<lo))return{w:wRound(w*.93,x),r:lo,adj:'dn'};
   return{w,r:Math.max(lo,Math.min(hi,r))};
 }
+function plates(kg){const bar=lb()?45:20,list=lb()?[45,35,25,10,5,2.5]:[25,20,15,10,5,2.5,1.25];let side=(toU(kg)-bar)/2;if(side<=0)return 'chỉ thanh đòn';const o=[];for(const pl of list)while(side>=pl-1e-6){o.push(pl);side-=pl}return o.map(v=>v.toLocaleString('vi-VN')).join(' + ')+(side>.3?' (+lẻ)':'')}
+function warmups(w,x){if(!(BAR.has(x.id)||x.e>=1.5))return[];const bar=lb()?fromU(45):20;if(w<bar+10)return[];const out=[{w:bar,r:10}];[[.5,6],[.7,4],[.85,2]].forEach(([f,r])=>{const v=wRound(w*f,x);if(v>out[out.length-1].w&&v<w)out.push({w:v,r})});return out}
 function vTrain(){
   const a=S.active;
   if(!a){
@@ -523,10 +616,12 @@ function vTrain(){
   const st=stats();
   const cards=a.ex.map((e,ei)=>{
     const x=exById(e.id),prev=lastSets(e.id),b=baseSug(e,st);
+    const lastDone=e.sets.reduce((k,q,i)=>q.done?i:k,-1);
     const rows=e.sets.map((s,si)=>{const pv=prev?(prev[si]||prev[prev.length-1]):null,g=s.done?null:setSug(e,si,b);
-      return `<div class="set${s.done?' done':''}"><span class="sm" style="font-weight:800;text-align:center">${si+1}</span><span class="pv">${pv?fw(+pv.w||0)+(x.bw?'+BW':'')+' × '+pv.r:'—'}</span><input inputmode="decimal" type="number" step="0.5" aria-label="${U()} set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="w" value="${s.w===''?'':r1(toU(+s.w))}" placeholder="${g?r1(toU(g.w)):pv?r1(toU(+pv.w||0)):(x.bw?'0':U())}"${g?' class="sg"':''}><input inputmode="numeric" type="number" aria-label="Reps set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="r" value="${s.r}" placeholder="${g?g.r:pv?pv.r:(e.r||'reps')}"${g?' class="sg"':''}><button class="ok" data-act="done" data-ei="${ei}" data-si="${si}" aria-label="Hoàn thành set ${si+1}" aria-pressed="${!!s.done}">✓</button></div>`}).join('');
-    return `<div class="ex"><div class="row"><h3>${esc(x.name)}</h3><span class="tag">${e.t?esc(e.t):GN[x.g]}</span></div>${b?`<div class="sug${b.up?' up':b.dn?' dn':''}"><b>${b.up?'↑ ':b.dn?'↓ ':''}Gợi ý: ${fw(b.w)}${x.bw?' '+U()+' đeo thêm':' '+U()} × ${b.r}</b><span>${b.why}</span></div>`:''}<div class="sets"><div class="set hd"><span>Set</span><span>Lần trước</span><span style="text-align:center">${U()}${x.bw?' thêm':''}</span><span style="text-align:center">Reps</span><span></span></div>${rows}</div>
-    <div class="exf"><button class="ghost" data-act="addset" data-ei="${ei}">+ Thêm set</button>${e.sets.length>1?`<button class="ghost" data-act="rmset" data-ei="${ei}">− Bớt set</button>`:''}<button class="ghost" data-act="rmex" data-ei="${ei}" style="margin-left:auto">Xóa bài</button></div></div>`}).join('');
+      return `<div class="set${s.done?' done':''}"><span class="sm" style="font-weight:800;text-align:center">${si+1}</span><span class="pv">${s.done&&s.q!=null?`<span class="rirb">RIR ${s.q>=4?'4+':s.q}</span>`:pv?fw(+pv.w||0)+(x.bw?'+BW':'')+' × '+pv.r:'—'}</span><input inputmode="decimal" type="number" step="0.5" aria-label="${U()} set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="w" value="${s.w===''?'':r1(toU(+s.w))}" placeholder="${g?r1(toU(g.w)):pv?r1(toU(+pv.w||0)):(x.bw?'0':U())}"${g?' class="sg"':''}><input inputmode="numeric" type="number" aria-label="Reps set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="r" value="${s.r}" placeholder="${g?g.r:pv?pv.r:(e.r||'reps')}"${g?' class="sg"':''}><button class="ok" data-act="done" data-ei="${ei}" data-si="${si}" aria-label="Hoàn thành set ${si+1}" aria-pressed="${!!s.done}">✓</button></div>${s.done&&s.q==null&&si===lastDone?`<div class="rirq"><span>Còn làm được mấy rep nữa?</span>${[0,1,2,3,4].map(q=>`<button data-act="rir" data-ei="${ei}" data-si="${si}" data-q="${q}">${q===4?'4+':q}</button>`).join('')}</div>`:''}`}).join('');
+    const wu=e.wu&&b?warmups(b.w,x):[];
+    return `<div class="ex"><div class="row"><h3>${esc(x.name)}</h3><span class="tag">${e.t?esc(e.t):GN[x.g]}</span></div>${b?`<div class="sug${b.up?' up':b.dn?' dn':''}"><b>${b.up?'↑ ':b.dn?'↓ ':''}Gợi ý: ${fw(b.w)}${x.bw?' '+U()+' đeo thêm':' '+U()} × ${b.r}</b><span>${b.why}</span>${b&&BAR.has(x.id)&&b.w>0?`<span class="plt">Mỗi bên: <b>${plates(b.w)}</b> · thanh ${lb()?'45 lb':'20 kg'}</span>`:''}</div>`:''}${wu.length?`<div class="wu"><b>Khởi động (không tính vào set)</b>${wu.map(q=>`<span>${fw(q.w)} ${U()} × ${q.r}${BAR.has(x.id)?` <i>· mỗi bên ${plates(q.w)}</i>`:''}</span>`).join('')}</div>`:''}<div class="sets"><div class="set hd"><span>Set</span><span>Lần trước</span><span style="text-align:center">${U()}${x.bw?' thêm':''}</span><span style="text-align:center">Reps</span><span></span></div>${rows}</div>
+    <div class="exf"><button class="ghost" data-act="addset" data-ei="${ei}">+ Set</button>${b&&(BAR.has(x.id)||x.e>=1.5)?`<button class="ghost" data-act="wu" data-ei="${ei}" aria-pressed="${!!e.wu}">Khởi động</button>`:''}<button class="ghost" data-act="guide" data-id="${x.id}">Hướng dẫn</button>${e.sets.length>1?`<button class="ghost" data-act="rmset" data-ei="${ei}">− Set</button>`:''}<button class="ghost" data-act="rmex" data-ei="${ei}" style="margin-left:auto">Xóa bài</button></div></div>`}).join('');
   const done=a.ex.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0),tot=a.ex.reduce((n,e)=>n+e.sets.length,0);
   const vol=a.ex.reduce((n,e)=>{const x=exById(e.id);return n+e.sets.filter(s=>s.done).reduce((m,s)=>m+(x.bw*p.bw+(+s.w||0))*(+s.r||0),0)},0);
   return `<div class="sess">${a.title?`<div class="wrap ttl">${esc(a.title)}</div>`:''}<div class="wrap st"><div><span class="mu sm">Thời gian</span><br><strong id="elapsed">0:00</strong></div><div><span class="mu sm">Set xong</span><br><strong>${done}</strong></div><div><span class="mu sm">Khối lượng</span><br><strong>${Math.round(toU(vol)).toLocaleString('vi-VN')}</strong></div></div><div class="wrap"><div class="sbar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div></div></div>
@@ -563,7 +658,10 @@ function planHero(){
     if(L.today){head=`Hôm nay: ${DAYS[L.today][0]}`;btns=`<p class="mu" style="margin:6px 0 14px">${DAYS[L.today][1]} · ${DAYS[L.today][2].length} bài · ~${hm(dayMin(L.today))}</p><div class="row"><button class="btn" data-act="plan" data-d="${L.today}">Bắt đầu</button><button class="ghost" style="background:rgba(255,255,255,.8)" data-act="planday" data-d="${L.today}">Xem bài</button></div>`}
     else{head=L.doneToday?'Đã tập hôm nay':'Hôm nay nghỉ';btns=nx?`<p class="mu" style="margin:6px 0 14px">Buổi tiếp theo: <b style="color:var(--ink)">${DAYS[nx][0]}</b>, ${when}.</p><button class="ghost" style="background:rgba(255,255,255,.8)" data-act="plan" data-d="${nx}">Tập sớm ${DAYS[nx][0]}</button>`:''}
   }
-  return `<section class="hero"><div class="wrap"><div class="row" style="justify-content:space-between"><span class="mu sm">${esc(pg.name)}</span><button class="ghost sm" style="background:rgba(255,255,255,.8);min-height:36px" data-act="progs">Đổi lịch</button></div><h1 style="margin-top:6px">${head}</h1>${btns}${strip}</div></section>`;
+  const st=stats(),dlOn=inDeload(),weeksOn=(()=>{let k=wstart(Date.now()),n=0;while(S.workouts.some(w=>wstart(w.start)===k)){n++;k=wstart(k-6*864e5)}return n})(),since=(Date.now()-(P().lastDeload||0))/864e5;
+  const dlc=dlOn?`<div class="ins dl"><span class="dsp" style="font-size:30px;color:#9a6200">↓</span><span style="flex:1"><b>Đang tuần nhẹ đến ${new Date(P().deload).toLocaleDateString('vi-VN')}</b><br><span class="mu sm">Bớt ~40% số set, giảm ~10% tạ, dừng khi còn 3–4 reps. Mục đích là hồi phục, không phải phá kỷ lục.</span></span><button class="ghost sm" data-act="undeload">Kết thúc</button></div>`
+    :(st.stall.length>=3||(weeksOn>=6&&since>42))?`<div class="ins dl"><span class="dsp" style="font-size:30px;color:#9a6200">!</span><span style="flex:1"><b>${st.stall.length>=3?st.stall.length+' bài đang chững lại':'Đã tập '+weeksOn+' tuần liền'}</b><br><span class="mu sm">Có thể bạn đang tích mệt mỏi. Một tuần nhẹ thường giúp hồi phục rồi lên tiếp; nếu vẫn thấy khỏe thì cứ tập bình thường.</span></span><button class="btn sm" data-act="deload">Tuần nhẹ</button></div>`:'';
+  return `<section class="hero"><div class="wrap"><div class="row" style="justify-content:space-between"><span class="mu sm">${esc(pg.name)}</span><button class="ghost sm" style="background:rgba(255,255,255,.8);min-height:36px" data-act="progs">Đổi lịch</button></div><h1 style="margin-top:6px">${head}</h1>${btns}${strip}${dlc}</div></section>`;
 }
 function dayMin(id){return Math.round(12+DAYS[id][2].reduce((m,[e,n,r,rs])=>m+n*((rs||120)/60+.75)+1.5,0))}
 const hm=m=>m>=60?Math.floor(m/60)+' giờ'+(m%60?' '+m%60+' phút':''):m+' phút';
@@ -578,6 +676,28 @@ function progSheet(){
   const cur=plan().pg.id;
   sheet(`<div class="row" style="justify-content:space-between"><h3 style="font-size:24px">Chọn lịch tập</h3><button class="ghost" data-act="close">Đóng</button></div>
   <div class="pick">${PROGS.map(g=>`<button data-act="setprog" data-id="${g.id}" style="display:block;${g.id===cur?'outline:2px solid var(--acc)':''}"><b>${g.name}</b>${g.id===cur?' <span class="pr">Đang dùng</span>':''}<br><span class="mu sm">${g.src}</span><br><span class="sm">${g.note}</span></button>`).join('')}</div>`);
+}
+function guideSheet(id){
+  const x=exById(id),cues=GUIDE[id]||['Giữ form ổn định, cùng một cách mỗi lần để so sánh tiến bộ.','Kiểm soát pha hạ 2–3 giây.','Tập hết tầm chuyển động mà khớp thấy thoải mái.'];
+  const q=encodeURIComponent(x.name.replace(/\(.*?\)/g,'').trim()+' proper form');
+  sheet(`<div class="row" style="justify-content:space-between"><h3 style="font-size:24px">${esc(x.name)}</h3><button class="ghost" data-act="close">Đóng</button></div>
+  <p class="mu sm" style="margin:4px 0 12px">${GN[x.g]}${SEC[id]?' · phụ: '+SEC[id].map(g=>GN[g].toLowerCase()).join(', '):''}</p>
+  <ol style="padding-left:20px;margin:0;display:grid;gap:8px">${cues.map(c=>`<li>${c}</li>`).join('')}</ol>
+  <div class="card" style="margin-top:14px;background:var(--soft);border:0"><b>Áp dụng khoa học</b><p class="sm" style="margin:6px 0 0">Để tăng cơ, dừng set khi còn khoảng 0–2 reps (RIR 0–2); tập càng gần thất bại cơ càng được kích thích nhiều hơn, còn sức mạnh thì ít phụ thuộc vào RIR. Ưu tiên tầm chuyển động đầy đủ và giữ form giống nhau mỗi lần.</p></div>
+  <a class="btn" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;text-decoration:none;margin-top:14px" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Xem video hướng dẫn trên YouTube</a>`);
+}
+function syncBw(){S.bwlog.sort((a,b)=>a.t-b.t);const l=S.bwlog[S.bwlog.length-1];if(l&&S.profile&&Math.abs(l.kg-P().bw)>.01)saveProfile({...P(),bw:l.kg});else saveLocal()}
+function logBw(kg){const t=Date.now(),e={kind:'bw',id:'b'+t,t,kg};S.bwlog.push(e);put(e.id,e);syncBw()}
+let bwRO;
+function drawBw(){
+  const svg=$('#bwchart');if(!svg)return;const h=S.bwlog;
+  const draw=()=>{const W=svg.clientWidth||320,H=160,pl=40;if(h.length<2){svg.innerHTML=`<text x="${W/2}" y="80" text-anchor="middle" font-size="13" fill="var(--mu)">Ghi ít nhất 2 lần để thấy biểu đồ</text>`;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);return}
+    const ys=h.map(q=>toU(q.kg)),lo=Math.min(...ys)-.5,hi=Math.max(...ys)+.5,t0=h[0].t,t1=h[h.length-1].t||t0+1;
+    const X=t=>pl+(t-t0)/(t1-t0||1)*(W-pl-12),Y=v=>H-22-(v-lo)/(hi-lo)*(H-36);
+    const d=t=>{const x=new Date(t);return x.getDate()+'/'+(x.getMonth()+1)};
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=`<path d="M${h.map((q,i)=>X(q.t).toFixed(1)+' '+Y(ys[i]).toFixed(1)).join(' L')} L${X(t1).toFixed(1)} ${H-22} L${X(t0).toFixed(1)} ${H-22}Z" fill="rgba(30,136,229,.1)"/><polyline points="${h.map((q,i)=>X(q.t).toFixed(1)+','+Y(ys[i]).toFixed(1)).join(' ')}" fill="none" stroke="#1e88e5" stroke-width="2.5" stroke-linejoin="round"/>${h.map((q,i)=>`<circle cx="${X(q.t).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="3.5" fill="#1e88e5"/>`).join('')}<text x="0" y="${Y(hi-.5)+4}" font-size="12" fill="var(--mu)">${r1(hi-.5).toLocaleString('vi-VN')}</text><text x="0" y="${Y(lo+.5)+4}" font-size="12" fill="var(--mu)">${r1(lo+.5).toLocaleString('vi-VN')}</text><text x="${pl}" y="${H-4}" font-size="12" fill="var(--mu)">${d(t0)}</text><text x="${W-12}" y="${H-4}" font-size="12" fill="var(--mu)" text-anchor="end">${d(t1)}</text>`};
+  bwRO?.disconnect();bwRO=new ResizeObserver(draw);bwRO.observe(svg);
 }
 function pickerSheet(){
   sheet(`<div class="row" style="justify-content:space-between"><h3 style="font-size:24px">Thêm bài tập</h3><button class="ghost" data-act="close">Xong</button></div>
@@ -617,6 +737,12 @@ function vMe(){
   <label>Mục tiêu buổi/tuần<select id="me-goal">${[2,3,4,5,6].map(n=>`<option${n===(p.goal||3)?' selected':''}>${n}</option>`).join('')}</select></label>
   <label>Nghỉ giữa set (giây)<select id="me-rest">${[60,90,120,150,180,240].map(n=>`<option${n===(p.rest||90)?' selected':''}>${n}</option>`).join('')}</select></label>
   </div><button class="btn" style="justify-self:start">Lưu hồ sơ</button></form>
+  <h2>Cân nặng cơ thể</h2><div class="card">${(()=>{const h=S.bwlog,l=h[h.length-1],m30=h.filter(q=>q.t>=Date.now()-30*864e5),d30=m30.length>1?toU(l.kg-m30[0].kg):null,dAll=h.length>1?toU(l.kg-h[0].kg):null,sg=v=>(v>0?'+':'')+r1(v).toLocaleString('vi-VN');
+    return `<div class="chips" style="margin:0 0 14px"><div><b class="num">${l?fw(l.kg):fw(P().bw)}</b><span>${U()} hiện tại</span></div><div><b class="num">${d30==null?'–':sg(d30)}</b><span>${U()} trong 30 ngày</span></div><div><b class="num">${dAll==null?'–':sg(dAll)}</b><span>${U()} từ lần đầu</span></div></div>
+    <svg id="bwchart" class="chart" style="height:160px"></svg>
+    <form id="bwf" class="row" style="margin-top:12px"><input id="bw-in" type="number" step="0.1" inputmode="decimal" placeholder="Cân hôm nay (${U()})" style="flex:1" required><button class="btn">Ghi</button></form>
+    <p class="mu sm" style="margin:10px 0 0">Hạng sức mạnh tự tính lại theo lần cân mới nhất. Cân buổi sáng, sau khi đi vệ sinh, trước khi ăn để số ổn định; nhìn xu hướng theo tuần hơn là từng ngày.</p>
+    ${h.length?`<div class="pick">${h.slice(-5).reverse().map(q=>`<div class="row" style="justify-content:space-between;background:var(--soft);border-radius:12px;padding:6px 6px 6px 14px"><span>${new Date(q.t).toLocaleDateString('vi-VN')} · <b>${fw(q.kg)} ${U()}</b></span><button class="ghost sm" style="min-height:36px;background:transparent" data-act="delbw" data-id="${q.id}">Xóa</button></div>`).join('')}</div>`:''}`})()}</div>
   <h2>Cách tính hạng</h2><div class="card"><p style="margin-top:0">Mỗi set được đổi ra <b>1RM ước tính</b> (công thức Epley). Nhóm cơ lấy bài mạnh nhất, so 1RM với cân nặng của bạn rồi so với chuẩn từng bài, ra điểm 0–100. Hạng tổng là trung bình các nhóm cơ đã tập.</p>
   <div class="mg">${TIERS.map((t,i)=>`<div class="row">${emblem(i,36)}<b style="flex:1">${t[0]}</b><span class="mu sm">từ ${t[1]} điểm</span></div>`).join('')}</div>
   <p class="mu sm" style="margin-bottom:0">XP: 50 mỗi buổi, 10 mỗi set, 25 mỗi kỷ lục. Chuỗi tuần tăng khi bạn đạt mục tiêu số buổi trong tuần.</p></div>
@@ -628,12 +754,12 @@ function vMe(){
 
 /* ---------- actions ---------- */
 function startSession(ids){S.active={start:Date.now(),ex:ids.map(id=>({id,sets:mkSets(id)}))};saveActive();tab='train';render()}
-function startPlan(id){const pg=plan().pg;S.active={start:Date.now(),plan:id,title:DAYS[id][0],ex:DAYS[id][2].map(([e,n,r,rs])=>({id:e,t:(pg.sets||n)+'×'+r+(pg.rir&&!rs?' · RIR '+pg.rir:''),r,rs,sets:mkSets(e,pg.sets||n)}))};saveActive();tab='train';close();render();scrollTo(0,0)}
+function startPlan(id){const pg=plan().pg;S.active={start:Date.now(),plan:id,title:DAYS[id][0],ex:DAYS[id][2].map(([e,n,r,rs])=>{const k=inDeload()?Math.max(1,Math.round((pg.sets||n)*.6)):(pg.sets||n);return{id:e,t:k+'×'+r+(inDeload()?' · nhẹ':pg.rir&&!rs?' · RIR '+pg.rir:''),r,rs,sets:mkSets(e,k)}})};saveActive();tab='train';close();render();scrollTo(0,0)}
 function mkSets(id,k){const pv=lastSets(id);const n=k||(pv?pv.length:3);return Array.from({length:n},()=>({w:'',r:'',done:false}))}
 
 function finish(){
   const a=S.active;
-  const ex=a.ex.map(e=>({id:e.id,sets:e.sets.filter(s=>s.done).map(s=>({w:+s.w||0,r:+s.r}))})).filter(e=>e.sets.length);
+  const ex=a.ex.map(e=>({id:e.id,sets:e.sets.filter(s=>s.done).map(s=>s.q!=null?{w:+s.w||0,r:+s.r,q:s.q}:{w:+s.w||0,r:+s.r})})).filter(e=>e.sets.length);
   if(!ex.length){ask('Chưa có set nào được đánh dấu xong. Hủy buổi tập này?','Hủy buổi',()=>{S.active=null;saveActive();render()},true);return}
   const before=stats(),lv0=lvlOf(before.xp).L;
   const prs=ex.filter(e=>{const x=exById(e.id),b=before.best[e.id];if(!b)return false;const m=Math.max(...e.sets.map(s=>e1(x.bw*P().bw+s.w,s.r)));return m>b.v+.01}).map(e=>e.id);
@@ -648,6 +774,7 @@ function finish(){
   sheet(`<div class="cf" aria-hidden="true">${cf}</div><div style="text-align:center">${emblem(t?t.i:-1,120)}<h3 class="dsp" style="font-size:40px;margin-top:8px">Hoàn thành!</h3><p class="dsp" style="font-size:44px;margin:4px 0 0;color:var(--acc)">+${xp} XP</p><p class="mu" style="margin:6px 0 0">${dur(w.end-w.start)} · ${sets} set${lv1>lv0?` · <b style="color:var(--acc)">Lên cấp ${lv1}</b>`:''}</p></div>
   ${prs.length?`<h3 style="margin-top:18px;font-size:18px">Kỷ lục mới</h3><ul>${prs.map(id=>`<li>${esc(exById(id).name)}: ${fw(after.best[id].v)} ${U()} 1RM</li>`).join('')}</ul>`:''}
   ${ups?`<h3 style="margin-top:18px;font-size:18px">Thăng hạng</h3><ul>${ups}</ul>`:''}
+  ${(()=>{const v={};ex.forEach(e=>{const g=exById(e.id).g,n=e.sets.length;v[g]=(v[g]||0)+n;(SEC[e.id]||[]).forEach(q=>v[q]=(v[q]||0)+n*.5)});const over=Object.keys(v).filter(g=>v[g]>11);return over.length?`<p class="mu sm" style="margin-top:14px">${over.map(g=>GN[g]+' '+v[g].toLocaleString('vi-VN')).join(', ')} set trong buổi: trên ~11 set/nhóm cơ mỗi buổi, nghiên cứu cho thấy lợi ích tăng thêm rất ít. Có thể chia bớt sang buổi khác.</p>`:''})()}
   <button class="btn" data-act="close" style="width:100%;margin-top:16px">Tuyệt</button>`);
 }
 
@@ -663,6 +790,14 @@ document.addEventListener('click',e=>{
   else if(A==='pickex'){detail.ex=b.dataset.id;grpSheet(detail.g)}
   else if(A==='start'){const i=+b.dataset.t;startSession(i<0?[]:TPL[i][2]);if(i<0)pickerSheet()}
   else if(A==='hv'){hv=b.dataset.v;render()}
+  else if(A==='rir'){const s0=a.ex[ei].sets[si];s0.q=+b.dataset.q;saveActive();render()}
+  else if(A==='wu'){a.ex[ei].wu=!a.ex[ei].wu;saveActive();render()}
+  else if(A==='guide')guideSheet(b.dataset.id);
+  else if(A==='deload'){saveProfile({...P(),deload:Date.now()+7*864e5,lastDeload:Date.now()});render();toast('Bắt đầu tuần nhẹ 7 ngày')}
+  else if(A==='undeload'){saveProfile({...P(),deload:0});render();toast('Đã kết thúc tuần nhẹ')}
+  else if(A==='install'){const ev=window.__bip;if(ev){ev.prompt();window.__bip=null;render()}}
+  else if(A==='nohint'){LS.set('nohint',1);render()}
+  else if(A==='delbw'){const id=b.dataset.id,i=S.bwlog.findIndex(q=>q.id===id);if(i>=0){const old=S.bwlog.splice(i,1)[0];S.gone.push(id);drop(id);syncBw();render();toast('Đã xóa lần cân',()=>{S.bwlog.push(old);S.bwlog.sort((x,y)=>x.t-y.t);S.gone=S.gone.filter(g=>g!==id);put(old.id,old);syncBw();render()})}}
   else if(A==='plan')startPlan(b.dataset.d);
   else if(A==='planday')daySheet(b.dataset.d);
   else if(A==='progs')progSheet();
@@ -688,13 +823,13 @@ document.addEventListener('click',e=>{
   else if(A==='rest+'){if(rest){rest.end+=15000;tick()}}
   else if(A==='restx'){rest=null;tick()}
   else if(A==='delw'){const id=b.dataset.id;ask('Xóa buổi tập này? XP và kỷ lục của buổi sẽ bị trừ.','Xóa',()=>{const i=S.workouts.findIndex(w=>w.id===id),w=S.workouts.splice(i,1)[0];S.gone.push(id);saveLocal();drop(id);render();toast('Đã xóa buổi tập',()=>{S.workouts.push(w);S.workouts.sort((a,b)=>a.start-b.start);S.gone=S.gone.filter(g=>g!==id);saveLocal();put(w.id,w);render()})},true)}
-  else if(A==='copy'){const txt=JSON.stringify({app:'M Lift',v:1,profile:S.profile,workouts:S.workouts});navigator.clipboard?.writeText(txt).then(()=>toast('Đã sao chép bản sao lưu'),()=>{$('#imp').value=txt;toast('Không sao chép được, bản sao lưu đã được đặt trong ô bên dưới')})}
+  else if(A==='copy'){const txt=JSON.stringify({app:'M Lift',v:2,profile:S.profile,workouts:S.workouts,bwlog:S.bwlog});navigator.clipboard?.writeText(txt).then(()=>toast('Đã sao chép bản sao lưu'),()=>{$('#imp').value=txt;toast('Không sao chép được, bản sao lưu đã được đặt trong ô bên dưới')})}
   else if(A==='import'){
     let d;try{d=JSON.parse($('#imp').value)}catch(err){toast('Bản sao lưu không hợp lệ');return}
     if(!d||!Array.isArray(d.workouts)){toast('Bản sao lưu không hợp lệ');return}
     const ok=d.workouts.filter(w=>w&&typeof w.start==='number'&&Array.isArray(w.ex)).map(w=>({...w,kind:'w',id:'w'+w.start}));
-    ask(`Nhập ${ok.length} buổi tập? Buổi trùng sẽ được ghi đè.`,'Nhập',()=>{const m=new Map(S.workouts.map(w=>[w.id,w]));ok.forEach(w=>{m.set(w.id,w);put(w.id,w)});S.workouts=[...m.values()].sort((a,b)=>a.start-b.start);if(d.profile&&typeof d.profile.bw==='number')saveProfile({...P(),...d.profile});saveLocal();render();toast('Đã nhập dữ liệu')})}
-  else if(A==='wipe')ask('Xóa toàn bộ hồ sơ và lịch sử tập? Không thể hoàn tác.','Xóa hết',()=>{S.workouts.forEach(w=>{drop(w.id);S.gone.push(w.id)});drop('profile');S.workouts=[];S.profile=null;S.active=null;saveLocal();saveActive();tab='home';render()},true);
+    ask(`Nhập ${ok.length} buổi tập? Buổi trùng sẽ được ghi đè.`,'Nhập',()=>{const m=new Map(S.workouts.map(w=>[w.id,w]));ok.forEach(w=>{m.set(w.id,w);put(w.id,w)});S.workouts=[...m.values()].sort((a,b)=>a.start-b.start);if(Array.isArray(d.bwlog)){const mb=new Map(S.bwlog.map(q=>[q.id,q]));d.bwlog.filter(q=>q&&typeof q.t==='number'&&typeof q.kg==='number').forEach(q=>{const e={kind:'bw',id:'b'+q.t,t:q.t,kg:q.kg};mb.set(e.id,e);put(e.id,e)});S.bwlog=[...mb.values()].sort((a,b)=>a.t-b.t)}if(d.profile&&typeof d.profile.bw==='number')saveProfile({...P(),...d.profile});saveLocal();render();toast('Đã nhập dữ liệu')})}
+  else if(A==='wipe')ask('Xóa toàn bộ hồ sơ và lịch sử tập? Không thể hoàn tác.','Xóa hết',()=>{S.workouts.forEach(w=>{drop(w.id);S.gone.push(w.id)});drop('profile');S.bwlog.forEach(q=>{drop(q.id);S.gone.push(q.id)});S.bwlog=[];S.workouts=[];S.profile=null;S.active=null;saveLocal();saveActive();tab='home';render()},true);
 });
 
 document.addEventListener('input',e=>{
@@ -707,8 +842,9 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
   if(f.id==='obf'){const unit=$('#ob-unit').value;S.profile={unit};const bw=fromU(+$('#ob-bw').value);if(!(bw>20)){toast('Cân nặng chưa hợp lệ');S.profile=null;return}
-    saveProfile({name:$('#ob-name').value.trim(),sex:$('#ob-sex').value,bw,unit,goal:3,rest:90,custom:[]});render();toast('Sẵn sàng. Vào tab Tập để bắt đầu')}
-  else if(f.id==='mef'){const unit=$('#me-unit').value,bw=fromU(+$('#me-bw').value);if(!(bw>20)){toast('Cân nặng chưa hợp lệ');return}
+    saveProfile({name:$('#ob-name').value.trim(),sex:$('#ob-sex').value,bw,unit,goal:3,rest:90,custom:[]});logBw(bw);render();toast('Sẵn sàng. Vào tab Tập để bắt đầu')}
+  else if(f.id==='bwf'){const kg=fromU(+$('#bw-in').value);if(!(kg>20&&kg<400)){toast('Cân nặng chưa hợp lệ');return}logBw(kg);render();toast('Đã ghi '+fw(kg)+' '+U())}
+  else if(f.id==='mef'){const unit=$('#me-unit').value,bw=fromU(+$('#me-bw').value);if(!(bw>20)){toast('Cân nặng chưa hợp lệ');return}if(Math.abs(bw-P().bw)>.05){const t=Date.now(),e={kind:'bw',id:'b'+t,t,kg:bw};S.bwlog.push(e);put(e.id,e)}
     saveProfile({...P(),name:$('#me-name').value.trim(),sex:$('#me-sex').value,bw,unit,goal:+$('#me-goal').value,prog:$('#me-prog').value,rest:+$('#me-rest').value});render();toast('Đã lưu hồ sơ')}
   else if(f.id==='cust'){const name=$('#cu-name').value.trim();if(!name)return;const c={id:'c'+Date.now(),name,g:$('#cu-g').value};const p=P();saveProfile({...p,custom:[...(p.custom||[]),c]});if(S.active){S.active.ex.push({id:c.id,sets:mkSets(c.id)});saveActive()}render();pickerSheet();toast('Đã tạo '+name)}
 });
@@ -724,6 +860,8 @@ function tick(){
 setInterval(tick,1000);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#veil').classList.contains('on'))close()});
 
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;if(tab==='home')render()});
 window.claude?.hot?.snapshot?.(()=>({active:S.active,tab}));
 const boot=d=>{if(d?.active&&!S.active)S.active=d.active;if(d?.tab)tab=d.tab;else if(S.active)tab='train';render();connect()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
