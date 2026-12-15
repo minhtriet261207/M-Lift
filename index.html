@@ -149,6 +149,11 @@ body.resting #toast{bottom:calc(170px + env(safe-area-inset-bottom))}
 .set.done{background:rgba(255,90,60,.1)}
 .set.done input{background:transparent;border-color:transparent;font-weight:800}
 .set.done .ok{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(255,90,60,.4)}
+.sug{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--ln);display:grid;gap:2px}
+.sug b{font-size:15px}.sug span{font-size:13px;color:var(--mu);line-height:1.35}
+.sug.up{background:rgba(46,196,140,.1);border-color:rgba(46,196,140,.3)}.sug.up b{color:#5fe0ae}
+.sug.dn{background:rgba(255,190,60,.08);border-color:rgba(255,190,60,.28)}.sug.dn b{color:#ffc95c}
+.set input.sg::placeholder{color:#ffb39f;opacity:.9}
 .exf{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .exf button{font-size:14px;min-height:40px}
 .pick{display:grid;gap:6px;margin-top:12px}
@@ -434,6 +439,31 @@ function drawChart(h){
 
 function lastSets(id){for(let i=S.workouts.length-1;i>=0;i--){const e=S.workouts[i].ex.find(e=>e.id===id);if(e)return e.sets}return null}
 
+/* ---------- weight suggestions (double progression) ---------- */
+function repRange(e,x){const m=String(e.r||'').match(/(\d+)\D+(\d+)/);return m?[+m[1],+m[2]]:(x.e>=1&&!/mỗi tay/.test(x.name)?[6,10]:[8,12])}
+function wStep(x){const big=LOWER[x.g]&&x.e>=1.5,comp=x.e>=1&&!/mỗi tay/.test(x.name);return lb()?(big?10:5):(big?5:comp?2.5:2)}
+function wRound(kg,x){const st=lb()?5:(x.e>=1&&!/mỗi tay/.test(x.name)?2.5:1);return fromU(Math.max(0,Math.round(toU(kg)/st)*st))}
+function baseSug(e,st){
+  const x=exById(e.id),[lo,hi]=repRange(e,x),last=lastSets(e.id),inc=fromU(wStep(x));
+  if(last&&last.length){
+    const top=Math.max(...last.map(q=>+q.w||0)),work=last.filter(q=>(+q.w||0)>=top*.97),mn=Math.min(...work.map(q=>+q.r)),mx=Math.max(...work.map(q=>+q.r));
+    if(mn>=hi)return{w:wRound(top+inc,x),r:lo,up:1,why:`Lần trước làm ${hi}+ reps ở mọi set với ${fw(top)} ${U()}, tăng ${fw(inc)} ${U()}.`};
+    if(mx<lo)return{w:wRound(top*.92,x),r:lo,dn:1,why:`Lần trước chưa đạt ${lo} reps với ${fw(top)} ${U()}, giảm nhẹ để tập đúng khoảng ${lo}–${hi}.`};
+    const r=Math.min(hi,mn+1);return{w:wRound(top,x),r,why:`Giữ ${fw(top)} ${U()}, cố thêm 1 rep (mục tiêu ${r}). Đạt ${hi} reps mọi set thì lần sau tăng tạ.`};
+  }
+  if(x.e&&S.profile){const g=st.groups.find(q=>q.g===x.g),sc=g&&g.top?g.top.sc:st.overall;
+    if(sc!=null){const v=sc/100*elite(x)*P().bw,w=(v/(1+(lo+3)/30)-x.bw*P().bw)*.92;return{w:wRound(Math.max(0,w),x),r:lo,est:1,why:`Bài mới: ước tính từ sức mạnh nhóm ${GN[x.g].toLowerCase()} của bạn, để dư 2–3 reps. Set đầu thấy nhẹ hay nặng thì app tự chỉnh set sau.`}}}
+  return null;
+}
+function setSug(e,si,b){
+  if(!b)return null;const x=exById(e.id),[lo,hi]=repRange(e,x),inc=fromU(wStep(x));
+  let p=null;for(let i=si-1;i>=0;i--)if(e.sets[i].done){p=e.sets[i];break}
+  if(!p)return{w:b.w,r:b.r};
+  const w=+p.w||0,r=+p.r;
+  if(r>=hi+2)return{w:wRound(w+inc,x),r:lo,adj:'up'};
+  if(r<lo-1)return{w:wRound(w*.93,x),r:lo,adj:'dn'};
+  return{w,r:Math.max(lo,Math.min(hi,r))};
+}
 function vTrain(){
   const a=S.active;
   if(!a){
@@ -442,11 +472,12 @@ function vTrain(){
     <h2>Mẫu nhanh</h2><div class="tpls">${TPL.map((t,i)=>`<button class="tpl" data-act="start" data-t="${i}"><b>${t[0]}</b><span>${t[1]}</span><span>${t[2].length} bài</span></button>`).join('')}</div></div>`;
   }
   const p=P();
+  const st=stats();
   const cards=a.ex.map((e,ei)=>{
-    const x=exById(e.id),prev=lastSets(e.id);
-    const rows=e.sets.map((s,si)=>{const pv=prev?(prev[si]||prev[prev.length-1]):null;
-      return `<div class="set${s.done?' done':''}"><span class="sm" style="font-weight:800;text-align:center">${si+1}</span><span class="pv">${pv?fw(+pv.w||0)+(x.bw?'+BW':'')+' × '+pv.r:'—'}</span><input inputmode="decimal" type="number" step="0.5" aria-label="${U()} set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="w" value="${s.w===''?'':r1(toU(+s.w))}" placeholder="${pv?r1(toU(+pv.w||0)):(x.bw?'0':U())}"><input inputmode="numeric" type="number" aria-label="Reps set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="r" value="${s.r}" placeholder="${pv?pv.r:(e.r||'reps')}"><button class="ok" data-act="done" data-ei="${ei}" data-si="${si}" aria-label="Hoàn thành set ${si+1}" aria-pressed="${!!s.done}">✓</button></div>`}).join('');
-    return `<div class="ex"><div class="row"><h3>${esc(x.name)}</h3><span class="tag">${e.t?esc(e.t):GN[x.g]}</span></div><div class="sets"><div class="set hd"><span>Set</span><span>Lần trước</span><span style="text-align:center">${U()}${x.bw?' thêm':''}</span><span style="text-align:center">Reps</span><span></span></div>${rows}</div>
+    const x=exById(e.id),prev=lastSets(e.id),b=baseSug(e,st);
+    const rows=e.sets.map((s,si)=>{const pv=prev?(prev[si]||prev[prev.length-1]):null,g=s.done?null:setSug(e,si,b);
+      return `<div class="set${s.done?' done':''}"><span class="sm" style="font-weight:800;text-align:center">${si+1}</span><span class="pv">${pv?fw(+pv.w||0)+(x.bw?'+BW':'')+' × '+pv.r:'—'}</span><input inputmode="decimal" type="number" step="0.5" aria-label="${U()} set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="w" value="${s.w===''?'':r1(toU(+s.w))}" placeholder="${g?r1(toU(g.w)):pv?r1(toU(+pv.w||0)):(x.bw?'0':U())}"${g?' class="sg"':''}><input inputmode="numeric" type="number" aria-label="Reps set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="r" value="${s.r}" placeholder="${g?g.r:pv?pv.r:(e.r||'reps')}"${g?' class="sg"':''}><button class="ok" data-act="done" data-ei="${ei}" data-si="${si}" aria-label="Hoàn thành set ${si+1}" aria-pressed="${!!s.done}">✓</button></div>`}).join('');
+    return `<div class="ex"><div class="row"><h3>${esc(x.name)}</h3><span class="tag">${e.t?esc(e.t):GN[x.g]}</span></div>${b?`<div class="sug${b.up?' up':b.dn?' dn':''}"><b>${b.up?'↑ ':b.dn?'↓ ':''}Gợi ý: ${fw(b.w)}${x.bw?' '+U()+' đeo thêm':' '+U()} × ${b.r}</b><span>${b.why}</span></div>`:''}<div class="sets"><div class="set hd"><span>Set</span><span>Lần trước</span><span style="text-align:center">${U()}${x.bw?' thêm':''}</span><span style="text-align:center">Reps</span><span></span></div>${rows}</div>
     <div class="exf"><button class="ghost" data-act="addset" data-ei="${ei}">+ Thêm set</button>${e.sets.length>1?`<button class="ghost" data-act="rmset" data-ei="${ei}">− Bớt set</button>`:''}<button class="ghost" data-act="rmex" data-ei="${ei}" style="margin-left:auto">Xóa bài</button></div></div>`}).join('');
   const done=a.ex.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0);
   const vol=a.ex.reduce((n,e)=>{const x=exById(e.id);return n+e.sets.filter(s=>s.done).reduce((m,s)=>m+(x.bw*p.bw+(+s.w||0))*(+s.r||0),0)},0);
@@ -595,7 +626,7 @@ document.addEventListener('click',e=>{
   else if(A==='rmex'){const old=a.ex.splice(ei,1)[0];saveActive();render();toast('Đã xóa '+exById(old.id).name,()=>{S.active?.ex.splice(ei,0,old);saveActive();render()})}
   else if(A==='done'){
     const s=a.ex[ei].sets[si],x=exById(a.ex[ei].id);
-    if(!s.done){const pv=(lastSets(x.id)||[]);const p=pv[si]||pv[pv.length-1];
+    if(!s.done){const pv=(lastSets(x.id)||[]);const g=setSug(a.ex[ei],si,baseSug(a.ex[ei],stats()));const p=g||pv[si]||pv[pv.length-1];
       if(s.w==='')s.w=p?+p.w||0:(x.bw?0:'');if(s.r==='')s.r=p?p.r:'';
       if(s.w===''||!(+s.r>0)){toast('Nhập '+U()+' và số reps trước');s.w=s.w;return}
       s.done=true;startRest(a.ex[ei].rs)}else s.done=false;
