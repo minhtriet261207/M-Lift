@@ -182,8 +182,8 @@ const LOWER={legs:1,glutes:1};
 const EX=[
 ['bench','Bench Press','chest',2.0],['incline','Incline Bench Press','chest',1.7],['dbbench','Dumbbell Bench Press (mỗi tay)','chest',.8],['chestpress','Machine Chest Press','chest',1.8],['dips','Dips','chest',1.9,1],['pushup','Push-up','chest',1.15,.65],['fly','Cable Fly','chest',.6],
 ['deadlift','Deadlift','back',3.0],['row','Barbell Row','back',1.6],['pullup','Pull-up','back',1.9,1],['chinup','Chin-up','back',2.0,1],['latpull','Lat Pulldown','back',1.75],['cablerow','Seated Cable Row','back',1.8],['dbrow','Dumbbell Row (mỗi tay)','back',.9],
-['ohp','Overhead Press','shoulders',1.3],['dbpress','Dumbbell Shoulder Press (mỗi tay)','shoulders',.6],['lateral','Lateral Raise (mỗi tay)','shoulders',.3],['facepull','Face Pull','shoulders',.6],['reardelt','Reverse Pec Deck','shoulders',.8],
-['bbcurl','Barbell Curl','biceps',.9],['dbcurl','Dumbbell Curl (mỗi tay)','biceps',.45],['hammer','Hammer Curl (mỗi tay)','biceps',.5],['preacher','Preacher Curl','biceps',.75],['cablecurl','Cable Curl','biceps',.7],
+['ohp','Overhead Press','shoulders',1.3],['dbpress','Dumbbell Shoulder Press (mỗi tay)','shoulders',.6],['lateral','Lateral Raise (mỗi tay)','shoulders',.3],['facepull','Face Pull','shoulders',.6],['cablelat','High Cable Lateral Raise (mỗi tay)','shoulders',.25],['reardelt','Reverse Pec Deck','shoulders',.8],
+['bbcurl','Barbell Curl','biceps',.9],['dbcurl','Dumbbell Curl (mỗi tay)','biceps',.45],['hammer','Hammer Curl (mỗi tay)','biceps',.5],['preacher','Preacher Curl','biceps',.75],['cablecurl','Cable Curl','biceps',.7],['bayesian','Bayesian Cable Curl (mỗi tay)','biceps',.4],
 ['cgbench','Close-Grip Bench Press','triceps',1.7],['pushdown','Triceps Pushdown','triceps',.9],['skull','Skull Crusher','triceps',.8],['ohext','Overhead Triceps Extension','triceps',.7],
 ['squat','Back Squat','legs',2.75],['frontsq','Front Squat','legs',2.2],['legpress','Leg Press','legs',5.0],['rdl','Romanian Deadlift','legs',2.2],['lunge','Walking Lunge (mỗi tay)','legs',.8],['legext','Leg Extension','legs',1.3],['legcurl','Leg Curl','legs',1.1],['calf','Standing Calf Raise','legs',2.5],
 ['hipthrust','Hip Thrust','glutes',3.0],['bss','Bulgarian Split Squat (mỗi tay)','glutes',.7],['abduct','Hip Abduction Machine','glutes',1.6],['kickback','Cable Kickback','glutes',.5],
@@ -200,11 +200,17 @@ l2:['Lower 2','2 đùi trước, 1 đùi sau, đùi trong + bắp chân, 1 bụn
 push:['Push','Ngực, vai, tay sau',[['bench',3,'6–8'],['ohp',3,'6–10'],['incline',2,'8–10'],['lateral',3,'12–15'],['pushdown',2,'10–12'],['ohext',2,'10–12']]],
 pull:['Pull','Lưng, vai sau, tay trước',[['deadlift',2,'3–5'],['pullup',3,'6–10'],['row',3,'8–10'],['facepull',2,'12–15'],['bbcurl',2,'8–12'],['hammer',2,'10–12']]],
 legs:['Legs','Chân, mông, bụng',[['squat',3,'5–8'],['rdl',3,'6–10'],['legpress',2,'10–12'],['legcurl',2,'10–12'],['calf',3,'10–15'],['hlr',3,'10–15']]],
+ju1:['JN Upper 1','Sức mạnh: incline nặng, pull-up có tạ, cáp cho ngực, vai, tay',[['incline',4,'6–8',210],['pullup',4,'6–8',210],['fly',3,'10–12',105],['cablerow',3,'8–10',150],['dips',3,'8–10',150],['ohp',3,'8–10',150],['cablelat',3,'10–12',90],['bayesian',3,'10–12',90],['ohext',3,'10–12',90],['crunch',3,'10–12',75]]],
+jl1:['JN Lower 1','Sức mạnh: squat, RDL, đùi sau, đùi trước, mông, bắp chân',[['squat',5,'5–8',210],['rdl',3,'8–10',180],['legcurl',4,'10–12',105],['lunge',2,'10–12',120],['legpress',3,'10–12',150],['legext',3,'10–12',90],['hipthrust',3,'8–10',150],['abduct',2,'12–15',75],['calf',4,'10–12',75],['hlr',3,'10–15',75]]],
+ju2:['JN Upper 2','Cơ bắp: nhiều góc đẩy và kéo, vai sau, tay',[['incline',3,'8–10',150],['dbbench',3,'8–10',150],['latpull',3,'10–12',120],['chestpress',3,'10–12',120],['dbrow',3,'10–12',105],['dbpress',3,'8–10',120],['reardelt',3,'12–15',75],['lateral',3,'12–15',75],['facepull',2,'12–15',75],['preacher',3,'10–12',90],['hammer',2,'10–12',75],['pushdown',3,'10–12',90]]],
+jl2:['JN Lower 2','Cơ bắp: hack squat, hip thrust, một chân, máy',[['hacksq',4,'8–10',180],['rdl',3,'8–10',180],['hipthrust',3,'8–10',150],['legcurl',3,'10–12',105],['bss',2,'10–12',105],['legpress',3,'12–15',120],['legext',2,'12–15',90],['adduct',2,'12–15',75],['abduct',2,'12–15',75],['calf',4,'12–15',75],['crunch',3,'12–15',75],['hlr',3,'10–15',75]]],
 fa:['Full body A','Squat, đẩy ngực, kéo lưng',[['squat',3,'5–8'],['bench',3,'6–8'],['row',3,'8–10'],['lateral',2,'12–15'],['crunch',2,'10–15']]],
 fb:['Full body B','Deadlift, đẩy vai, xà đơn',[['deadlift',2,'3–5'],['ohp',3,'6–10'],['pullup',3,'6–10'],['legpress',2,'10–12'],['dbcurl',2,'10–12']]]
 };
 const PROGS=[
 {id:'ul4',name:'Upper/Lower 4 buổi',src:'Theo video "The best 4 day workout split"',note:'Thứ Hai Upper, thứ Ba Lower, thứ Tư nghỉ, thứ Năm Upper 2, thứ Sáu Lower 2, nghỉ cuối tuần.',week:['u1','l1',null,'u2','l2',null,null]},
+{id:'jnul',name:'Jeff Nippard Upper/Lower (2 giờ)',src:'Theo cách tập Jeff Nippard chia sẻ công khai',note:'Thứ Hai Upper 1, thứ Ba Lower 1, thứ Tư nghỉ, thứ Năm Upper 2, thứ Sáu Lower 2, nghỉ cuối tuần. Mỗi buổi khoảng 2 giờ kể cả khởi động. Buổi 1 thiên sức mạnh, buổi 2 thiên cơ bắp.',week:['ju1','jl1',null,'ju2','jl2',null,null],rir:'1–2, set cuối 0–1',
+ tips:['Khởi động 2–3 set nhẹ trước bài đầu tiên, không tính vào số set.','Bài nặng (incline, squat, pull-up) nghỉ 3–4 phút; bài cô lập nghỉ 1–2 phút. Đồng hồ nghỉ trong app tự đặt theo từng bài.','Các set đầu dừng khi còn 1–2 reps, set cuối mỗi bài tập sát thất bại.','Incline press: ghế nghiêng 30–45°, dùng thanh đòn hoặc Smith machine.','Làm đủ reps trên cùng của khoảng ở mọi set thì lần sau tăng tạ, giữ form giống hệt.']},
 {id:'ulinf',name:'Upper/Lower Infinity',src:'Theo video "How to run upper lower infinity"',note:'Xoay vòng Upper 1 → Lower 1 → Upper 2 → Lower 2 liên tục, không theo thứ trong tuần. Mỗi bài 2 set nặng, nghỉ khi cơ thể cần.',cycle:['u1','l1','u2','l2'],sets:2,rir:'0–2',
  tips:['Ít set nhưng chất: mỗi bài 2 set, dừng khi còn 0–2 reps (RIR 0–2).','Chọn bài ổn định, kích thích nhiều mà ít mệt (máy, cáp, tạ có điểm tựa).','Bài cho nhóm cơ yếu xếp lên đầu buổi, tránh các bài trùng nhau.','Giữ form giống hệt mỗi lần để so sánh tiến bộ, tăng tạ hoặc reps khi được.','Ngủ đủ, theo dõi sức mạnh. Thấy tụt sức hoặc mệt thì nghỉ một ngày rồi tập tiếp buổi kế.']},
 {id:'ppl',name:'Push/Pull/Legs 6 buổi',src:'Mẫu của M Lift',note:'Mỗi nhóm cơ tập 2 lần mỗi tuần, nghỉ Chủ nhật.',week:['push','pull','legs','push','pull','legs',null]},
@@ -475,15 +481,17 @@ function planHero(){
     for(let i=0;i<7;i++){const id=pg.week[i],t=L.day(i-L.di),dn=L.on(t);strip+=`<button class="wd${i===L.di?' td':''}${dn?' dn':''}"${id?` data-act="planday" data-d="${id}"`:''}><span>${WD[i]}</span><b>${id?DAYS[id][0]:'Nghỉ'}</b></button>`}
     strip=`<div class="week">${strip}</div>`;
     const nx=L.next,when=L.nextIn===1?'ngày mai':WDL[(L.di+L.nextIn)%7];
-    if(L.today){head=`Hôm nay: ${DAYS[L.today][0]}`;btns=`<p class="mu" style="margin:6px 0 14px">${DAYS[L.today][1]} · ${DAYS[L.today][2].length} bài</p><div class="row"><button class="btn" data-act="plan" data-d="${L.today}">Bắt đầu</button><button class="ghost" style="background:rgba(255,255,255,.12)" data-act="planday" data-d="${L.today}">Xem bài</button></div>`}
+    if(L.today){head=`Hôm nay: ${DAYS[L.today][0]}`;btns=`<p class="mu" style="margin:6px 0 14px">${DAYS[L.today][1]} · ${DAYS[L.today][2].length} bài · ~${hm(dayMin(L.today))}</p><div class="row"><button class="btn" data-act="plan" data-d="${L.today}">Bắt đầu</button><button class="ghost" style="background:rgba(255,255,255,.12)" data-act="planday" data-d="${L.today}">Xem bài</button></div>`}
     else{head=L.doneToday?'Đã tập hôm nay':'Hôm nay nghỉ';btns=nx?`<p class="mu" style="margin:6px 0 14px">Buổi tiếp theo: <b style="color:#fff">${DAYS[nx][0]}</b>, ${when}.</p><button class="ghost" style="background:rgba(255,255,255,.12)" data-act="plan" data-d="${nx}">Tập sớm ${DAYS[nx][0]}</button>`:''}
   }
   return `<section class="hero"><div class="wrap"><div class="row" style="justify-content:space-between"><span class="mu sm">${esc(pg.name)}</span><button class="ghost sm" style="background:rgba(255,255,255,.12);min-height:36px" data-act="progs">Đổi lịch</button></div><h1 style="margin-top:6px">${head}</h1>${btns}${strip}</div></section>`;
 }
+function dayMin(id){return Math.round(12+DAYS[id][2].reduce((m,[e,n,r,rs])=>m+n*((rs||120)/60+.75)+1.5,0))}
+const hm=m=>m>=60?Math.floor(m/60)+' giờ'+(m%60?' '+m%60+' phút':''):m+' phút';
 function daySheet(id){
   const pg=plan().pg,d=DAYS[id];
-  sheet(`<div class="row" style="justify-content:space-between"><h3 style="font-size:24px">${d[0]}</h3><button class="ghost" data-act="close">Đóng</button></div><p class="mu" style="margin:6px 0 0">${d[1]}</p>
-  <div class="pick">${d[2].map(([e,n,r])=>{const x=exById(e);return `<div class="row" style="background:var(--soft);border-radius:12px;padding:10px 14px;justify-content:space-between"><span>${esc(x.name)}<br><span class="mu sm">${GN[x.g]}</span></span><b class="sm">${pg.sets||n} × ${r}${pg.rir?`<br><span class="mu">RIR ${pg.rir}</span>`:''}</b></div>`}).join('')}</div>
+  sheet(`<div class="row" style="justify-content:space-between"><h3 style="font-size:24px">${d[0]}</h3><button class="ghost" data-act="close">Đóng</button></div><p class="mu" style="margin:6px 0 0">${d[1]} · khoảng ${hm(dayMin(id))}</p>
+  <div class="pick">${d[2].map(([e,n,r,rs])=>{const x=exById(e);return `<div class="row" style="background:var(--soft);border-radius:12px;padding:10px 14px;justify-content:space-between"><span>${esc(x.name)}<br><span class="mu sm">${GN[x.g]}</span></span><b class="sm">${pg.sets||n} × ${r}${rs?`<br><span class="mu">nghỉ ${clock(rs)}</span>`:''}${pg.rir&&!rs?`<br><span class="mu">RIR ${pg.rir}</span>`:''}</b></div>`}).join('')}</div>
   ${pg.tips?`<h3 style="margin-top:18px;font-size:18px">Nguyên tắc của lịch này</h3><ul class="sm" style="padding-left:18px">${pg.tips.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
   <button class="btn" data-act="plan" data-d="${id}" style="width:100%;margin-top:14px">Bắt đầu ${d[0]}</button>`);
 }
@@ -541,7 +549,7 @@ function vMe(){
 
 /* ---------- actions ---------- */
 function startSession(ids){S.active={start:Date.now(),ex:ids.map(id=>({id,sets:mkSets(id)}))};saveActive();tab='train';render()}
-function startPlan(id){const pg=plan().pg;S.active={start:Date.now(),plan:id,title:DAYS[id][0],ex:DAYS[id][2].map(([e,n,r])=>({id:e,t:(pg.sets||n)+'×'+r+(pg.rir?' · RIR '+pg.rir:''),r,sets:mkSets(e,pg.sets||n)}))};saveActive();tab='train';close();render();scrollTo(0,0)}
+function startPlan(id){const pg=plan().pg;S.active={start:Date.now(),plan:id,title:DAYS[id][0],ex:DAYS[id][2].map(([e,n,r,rs])=>({id:e,t:(pg.sets||n)+'×'+r+(pg.rir&&!rs?' · RIR '+pg.rir:''),r,rs,sets:mkSets(e,pg.sets||n)}))};saveActive();tab='train';close();render();scrollTo(0,0)}
 function mkSets(id,k){const pv=lastSets(id);const n=k||(pv?pv.length:3);return Array.from({length:n},()=>({w:'',r:'',done:false}))}
 
 function finish(){
@@ -590,7 +598,7 @@ document.addEventListener('click',e=>{
     if(!s.done){const pv=(lastSets(x.id)||[]);const p=pv[si]||pv[pv.length-1];
       if(s.w==='')s.w=p?+p.w||0:(x.bw?0:'');if(s.r==='')s.r=p?p.r:'';
       if(s.w===''||!(+s.r>0)){toast('Nhập '+U()+' và số reps trước');s.w=s.w;return}
-      s.done=true;startRest()}else s.done=false;
+      s.done=true;startRest(a.ex[ei].rs)}else s.done=false;
     saveActive();render();
   }
   else if(A==='finish')finish();
@@ -624,7 +632,7 @@ document.addEventListener('submit',e=>{
   else if(f.id==='cust'){const name=$('#cu-name').value.trim();if(!name)return;const c={id:'c'+Date.now(),name,g:$('#cu-g').value};const p=P();saveProfile({...p,custom:[...(p.custom||[]),c]});if(S.active){S.active.ex.push({id:c.id,sets:mkSets(c.id)});saveActive()}render();pickerSheet();toast('Đã tạo '+name)}
 });
 
-function startRest(){const d=(P().rest||90)*1000;rest={end:Date.now()+d,dur:d};tick()}
+function startRest(sec){const d=(sec||P().rest||90)*1000;rest={end:Date.now()+d,dur:d};tick()}
 function tick(){
   const el=$('#elapsed');if(el&&S.active)el.textContent=clock((Date.now()-S.active.start)/1000);
   const r=$('#rest');
