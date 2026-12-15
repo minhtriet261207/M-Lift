@@ -103,6 +103,11 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 </style>
 
 <style>
+.week,.cyc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:18px}.cyc{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wd{background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:8px 2px;display:grid;gap:2px;justify-items:center;align-content:center;min-height:60px}
+.wd span{font-size:12px;color:#a9c6c9}.wd b{font-size:13px;line-height:1.15;text-align:center}
+.wd.td{outline:2px solid var(--acc)}.wd.dn{background:var(--acc)}.wd.dn span{color:#fff}
+.tday{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:16px;padding:12px 16px;text-align:left;background:var(--pn);border:1px solid var(--ln);border-radius:16px}
 .tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tpl{background:var(--pn);border:1px solid var(--ln);text-align:left;padding:14px;border-radius:16px}
 .tpl b{display:block;font-size:18px}.tpl span{font-size:13px;color:var(--mu);display:block;line-height:1.3}
@@ -159,9 +164,30 @@ const EX=[
 ['cgbench','Close-Grip Bench Press','triceps',1.7],['pushdown','Triceps Pushdown','triceps',.9],['skull','Skull Crusher','triceps',.8],['ohext','Overhead Triceps Extension','triceps',.7],
 ['squat','Back Squat','legs',2.75],['frontsq','Front Squat','legs',2.2],['legpress','Leg Press','legs',5.0],['rdl','Romanian Deadlift','legs',2.2],['lunge','Walking Lunge (mỗi tay)','legs',.8],['legext','Leg Extension','legs',1.3],['legcurl','Leg Curl','legs',1.1],['calf','Standing Calf Raise','legs',2.5],
 ['hipthrust','Hip Thrust','glutes',3.0],['bss','Bulgarian Split Squat (mỗi tay)','glutes',.7],['abduct','Hip Abduction Machine','glutes',1.6],['kickback','Cable Kickback','glutes',.5],
+['hacksq','Hack Squat','legs',3.0],['adduct','Hip Adduction Machine','glutes',1.6],['wristcurl','Wrist Curl (cẳng tay)','biceps',0],
 ['crunch','Cable Crunch','core',1.2],['hlr','Hanging Leg Raise','core',.75,.35],['abwheel','Ab Wheel Rollout','core',.9,.5],['plankw','Weighted Decline Sit-up','core',.6,.3]
 ].map(([id,name,g,e,bw])=>({id,name,g,e,bw:bw||0}));
 
+// day id: [name, focus, [[exercise, sets, reps]]]
+const DAYS={
+u1:['Upper 1','2 ngực, 2 lưng, 2 vai, 1 tay trước, 1 tay sau',[['bench',3,'6–8'],['incline',2,'8–10'],['latpull',3,'8–10'],['cablerow',2,'8–12'],['ohp',2,'6–10'],['lateral',3,'12–15'],['bbcurl',2,'8–12'],['pushdown',2,'10–12']]],
+l1:['Lower 1','1 đùi trước, 2 đùi sau, mông + đùi trong, 1 bắp chân',[['squat',3,'5–8'],['rdl',3,'6–10'],['legcurl',2,'10–12'],['hipthrust',2,'8–12'],['adduct',2,'12–15'],['calf',3,'10–15']]],
+u2:['Upper 2','2 lưng, 2 ngực, 2 vai, tay trước + tay sau, 1 cẳng tay',[['row',3,'6–10'],['pullup',2,'6–10'],['chestpress',3,'8–10'],['fly',2,'12–15'],['dbpress',2,'8–10'],['reardelt',2,'12–15'],['hammer',2,'10–12'],['ohext',2,'10–12'],['wristcurl',2,'12–20']]],
+l2:['Lower 2','2 đùi trước, 1 đùi sau, đùi trong + bắp chân, 1 bụng',[['hacksq',3,'6–10'],['legext',2,'12–15'],['legcurl',3,'10–12'],['adduct',2,'12–15'],['calf',3,'10–15'],['crunch',3,'10–15']]],
+push:['Push','Ngực, vai, tay sau',[['bench',3,'6–8'],['ohp',3,'6–10'],['incline',2,'8–10'],['lateral',3,'12–15'],['pushdown',2,'10–12'],['ohext',2,'10–12']]],
+pull:['Pull','Lưng, vai sau, tay trước',[['deadlift',2,'3–5'],['pullup',3,'6–10'],['row',3,'8–10'],['facepull',2,'12–15'],['bbcurl',2,'8–12'],['hammer',2,'10–12']]],
+legs:['Legs','Chân, mông, bụng',[['squat',3,'5–8'],['rdl',3,'6–10'],['legpress',2,'10–12'],['legcurl',2,'10–12'],['calf',3,'10–15'],['hlr',3,'10–15']]],
+fa:['Full body A','Squat, đẩy ngực, kéo lưng',[['squat',3,'5–8'],['bench',3,'6–8'],['row',3,'8–10'],['lateral',2,'12–15'],['crunch',2,'10–15']]],
+fb:['Full body B','Deadlift, đẩy vai, xà đơn',[['deadlift',2,'3–5'],['ohp',3,'6–10'],['pullup',3,'6–10'],['legpress',2,'10–12'],['dbcurl',2,'10–12']]]
+};
+const PROGS=[
+{id:'ul4',name:'Upper/Lower 4 buổi',src:'Theo video "The best 4 day workout split"',note:'Thứ Hai Upper, thứ Ba Lower, thứ Tư nghỉ, thứ Năm Upper 2, thứ Sáu Lower 2, nghỉ cuối tuần.',week:['u1','l1',null,'u2','l2',null,null]},
+{id:'ulinf',name:'Upper/Lower Infinity',src:'Theo video "How to run upper lower infinity"',note:'Xoay vòng Upper 1 → Lower 1 → Upper 2 → Lower 2 liên tục, không theo thứ trong tuần. Mỗi bài 2 set nặng, nghỉ khi cơ thể cần.',cycle:['u1','l1','u2','l2'],sets:2,rir:'0–2',
+ tips:['Ít set nhưng chất: mỗi bài 2 set, dừng khi còn 0–2 reps (RIR 0–2).','Chọn bài ổn định, kích thích nhiều mà ít mệt (máy, cáp, tạ có điểm tựa).','Bài cho nhóm cơ yếu xếp lên đầu buổi, tránh các bài trùng nhau.','Giữ form giống hệt mỗi lần để so sánh tiến bộ, tăng tạ hoặc reps khi được.','Ngủ đủ, theo dõi sức mạnh. Thấy tụt sức hoặc mệt thì nghỉ một ngày rồi tập tiếp buổi kế.']},
+{id:'ppl',name:'Push/Pull/Legs 6 buổi',src:'Mẫu của M Lift',note:'Mỗi nhóm cơ tập 2 lần mỗi tuần, nghỉ Chủ nhật.',week:['push','pull','legs','push','pull','legs',null]},
+{id:'fb3',name:'Full body 3 buổi',src:'Mẫu của M Lift',note:'Ít thời gian, hợp người mới: thứ Hai, Tư, Sáu.',week:['fa',null,'fb',null,'fa',null,null]}
+];
+const WD=['T2','T3','T4','T5','T6','T7','CN'],WDL=['thứ Hai','thứ Ba','thứ Tư','thứ Năm','thứ Sáu','thứ Bảy','Chủ nhật'];
 const TPL=[
 ['Push','Ngực, vai, tay sau',['bench','ohp','incline','lateral','pushdown']],
 ['Pull','Lưng, tay trước',['deadlift','pullup','row','facepull','bbcurl']],
@@ -179,7 +205,7 @@ let S={profile:LS.get('profile',null),workouts:LS.get('workouts',[]),active:LS.g
 let tab='home',rest=null,pick={q:'',g:'all'},cloud=null,detail=null;
 
 const P=()=>S.profile||{name:'',sex:'m',bw:70,unit:'kg',goal:3,rest:90,custom:[]};
-const allEx=()=>EX.concat((P().custom||[]).map(c=>({...c,e:0,bw:0})));
+const allEx=()=>EX.concat((P().custom||[]).map(c=>({...c,e:0,bw:0,custom:true})));
 const exById=id=>allEx().find(x=>x.id===id)||{id,name:'Bài tập đã xóa',g:'core',e:0,bw:0};
 const lb=()=>P().unit==='lb';
 const toU=kg=>lb()?kg*2.20462:kg;
@@ -308,7 +334,13 @@ function vHome(){
   <div class="xp" role="img" aria-label="Tiến độ cấp"><i style="width:${Math.round(lv.f*100)}%"></i></div>
   <p class="mu sm" style="margin:0">${s.xp} XP · còn ${lv.need} XP lên cấp ${lv.L+1}</p></div></div>
   <div class="chips"><div><b>${s.streak}</b><span>tuần liền đạt mục tiêu</span></div><div><b>${s.thisWeek}/${s.goal}</b><span>buổi tuần này</span></div><div><b>${s.count}</b><span>tổng số buổi</span></div></div>
-  </div></section>`+homeBody(s);
+  </div></section>`+todayCard()+homeBody(s);
+}
+function todayCard(){
+  if(S.active)return `<div class="wrap"><button class="tday" data-tab="train"><span><b>Đang tập dở${S.active.title?': '+esc(S.active.title):''}</b><br><span class="mu sm">Bấm để tiếp tục</span></span><b style="color:var(--acc)">›</b></button></div>`;
+  const L=plan(),id=L.today||L.next;if(!id)return '';
+  const t=L.today?(L.tired?'Có thể nghỉ · tiếp theo '+DAYS[id][0]:'Hôm nay: '+DAYS[id][0]):(L.doneToday?'Đã tập hôm nay':'Hôm nay nghỉ')+' · tiếp theo '+DAYS[id][0];
+  return `<div class="wrap"><button class="tday" data-tab="train"><span><b>${t}</b><br><span class="mu sm">${esc(L.pg.name)} · ${DAYS[id][1]}</span></span><b style="color:var(--acc)">›</b></button></div>`;
 }
 const clamp=()=>innerWidth<420?84:112;
 
@@ -360,24 +392,66 @@ function vTrain(){
   const a=S.active;
   if(!a){
     const last=S.workouts[S.workouts.length-1];
-    return `<section class="hero"><div class="wrap"><h1>Buổi tập mới</h1><p class="mu" style="margin:8px 0 18px">Chọn một mẫu, lặp lại buổi trước, hoặc tự thêm bài.</p><div class="row"><button class="btn" data-act="start" data-t="-1">Buổi trống</button>${last?'<button class="ghost" style="background:rgba(255,255,255,.12)" data-act="repeat">Lặp lại buổi trước</button>':''}</div></div></section>
-    <div class="wrap"><h2>Mẫu buổi tập</h2><div class="tpls">${TPL.map((t,i)=>`<button class="tpl" data-act="start" data-t="${i}"><b>${t[0]}</b><span>${t[1]}</span><span>${t[2].length} bài</span></button>`).join('')}</div></div>`;
+    return planHero()+`<div class="wrap"><h2>Buổi tự chọn</h2><div class="row"><button class="ghost" data-act="start" data-t="-1">Buổi trống</button>${last?'<button class="ghost" data-act="repeat">Lặp lại buổi trước</button>':''}</div>
+    <h2>Mẫu nhanh</h2><div class="tpls">${TPL.map((t,i)=>`<button class="tpl" data-act="start" data-t="${i}"><b>${t[0]}</b><span>${t[1]}</span><span>${t[2].length} bài</span></button>`).join('')}</div></div>`;
   }
   const p=P();
   const cards=a.ex.map((e,ei)=>{
     const x=exById(e.id),prev=lastSets(e.id);
     const rows=e.sets.map((s,si)=>{const pv=prev?(prev[si]||prev[prev.length-1]):null;
-      return `<div class="set${s.done?' done':''}"><span class="sm" style="font-weight:800;text-align:center">${si+1}</span><span class="pv">${pv?fw(+pv.w||0)+(x.bw?'+BW':'')+' × '+pv.r:'—'}</span><input inputmode="decimal" type="number" step="0.5" aria-label="${U()} set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="w" value="${s.w===''?'':r1(toU(+s.w))}" placeholder="${pv?r1(toU(+pv.w||0)):(x.bw?'0':U())}"><input inputmode="numeric" type="number" aria-label="Reps set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="r" value="${s.r}" placeholder="${pv?pv.r:'reps'}"><button class="ok" data-act="done" data-ei="${ei}" data-si="${si}" aria-label="Hoàn thành set ${si+1}" aria-pressed="${!!s.done}">✓</button></div>`}).join('');
-    return `<div class="ex"><div class="row"><h3>${esc(x.name)}</h3><span class="tag">${GN[x.g]}</span></div><div class="sets"><div class="set hd"><span>Set</span><span>Lần trước</span><span style="text-align:center">${U()}${x.bw?' thêm':''}</span><span style="text-align:center">Reps</span><span></span></div>${rows}</div>
+      return `<div class="set${s.done?' done':''}"><span class="sm" style="font-weight:800;text-align:center">${si+1}</span><span class="pv">${pv?fw(+pv.w||0)+(x.bw?'+BW':'')+' × '+pv.r:'—'}</span><input inputmode="decimal" type="number" step="0.5" aria-label="${U()} set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="w" value="${s.w===''?'':r1(toU(+s.w))}" placeholder="${pv?r1(toU(+pv.w||0)):(x.bw?'0':U())}"><input inputmode="numeric" type="number" aria-label="Reps set ${si+1}" data-ei="${ei}" data-si="${si}" data-f="r" value="${s.r}" placeholder="${pv?pv.r:(e.r||'reps')}"><button class="ok" data-act="done" data-ei="${ei}" data-si="${si}" aria-label="Hoàn thành set ${si+1}" aria-pressed="${!!s.done}">✓</button></div>`}).join('');
+    return `<div class="ex"><div class="row"><h3>${esc(x.name)}</h3><span class="tag">${e.t?esc(e.t):GN[x.g]}</span></div><div class="sets"><div class="set hd"><span>Set</span><span>Lần trước</span><span style="text-align:center">${U()}${x.bw?' thêm':''}</span><span style="text-align:center">Reps</span><span></span></div>${rows}</div>
     <div class="exf"><button class="ghost" data-act="addset" data-ei="${ei}">+ Thêm set</button>${e.sets.length>1?`<button class="ghost" data-act="rmset" data-ei="${ei}">− Bớt set</button>`:''}<button class="ghost" data-act="rmex" data-ei="${ei}" style="margin-left:auto">Xóa bài</button></div></div>`}).join('');
   const done=a.ex.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0);
   const vol=a.ex.reduce((n,e)=>{const x=exById(e.id);return n+e.sets.filter(s=>s.done).reduce((m,s)=>m+(x.bw*p.bw+(+s.w||0))*(+s.r||0),0)},0);
-  return `<div class="sess"><div class="wrap"><div><span class="mu sm">Thời gian</span><br><strong id="elapsed">0:00</strong></div><div><span class="mu sm">Set xong</span><br><strong>${done}</strong></div><div><span class="mu sm">Khối lượng</span><br><strong>${Math.round(toU(vol)).toLocaleString('vi-VN')}</strong></div></div></div>
+  return `${a.title?`<div class="wrap" style="padding-top:12px"><b>${esc(a.title)}</b></div>`:''}<div class="sess"><div class="wrap"><div><span class="mu sm">Thời gian</span><br><strong id="elapsed">0:00</strong></div><div><span class="mu sm">Set xong</span><br><strong>${done}</strong></div><div><span class="mu sm">Khối lượng</span><br><strong>${Math.round(toU(vol)).toLocaleString('vi-VN')}</strong></div></div></div>
   <div class="wrap">${cards||'<div class="card" style="margin-top:12px"><p style="margin:0">Buổi tập đang trống. Thêm bài tập đầu tiên để bắt đầu.</p></div>'}
   <button class="ghost" style="width:100%;margin-top:12px" data-act="picker">+ Thêm bài tập</button>
   <div class="row" style="margin:18px 0 28px"><button class="btn" data-act="finish" style="flex:1">Kết thúc buổi tập</button><button class="ghost" data-act="cancel">Hủy buổi</button></div></div>`;
 }
 
+function plan(){
+  const pg=PROGS.find(x=>x.id===P().prog)||PROGS[0];
+  const now=new Date();now.setHours(0,0,0,0);
+  const di=(now.getDay()+6)%7,day=k=>{const d=new Date(now);d.setDate(d.getDate()+k);return d.getTime()};
+  const on=t=>S.workouts.some(w=>dkey(w.start)===dkey(t));
+  const doneToday=on(now.getTime());
+  if(pg.cycle){
+    const last=[...S.workouts].reverse().find(w=>pg.cycle.includes(w.plan));
+    const next=last?pg.cycle[(pg.cycle.indexOf(last.plan)+1)%pg.cycle.length]:pg.cycle[0];
+    return{pg,di,next,doneToday,today:doneToday?null:next,tired:!doneToday&&on(day(-1))&&on(day(-2))};
+  }
+  let j=1;while(j<8&&!pg.week[(di+j)%7])j++;
+  return{pg,di,doneToday,today:doneToday?null:pg.week[di],next:pg.week[(di+j)%7],nextIn:j,on,day};
+}
+function planHero(){
+  const L=plan(),pg=L.pg;let strip='',head='',btns='';
+  if(pg.cycle){
+    strip=`<div class="cyc">${pg.cycle.map(id=>`<button class="wd${id===L.next?' td':''}" data-act="planday" data-d="${id}"><span>${id===L.next?'Tiếp theo':'Sau đó'}</span><b>${DAYS[id][0]}</b></button>`).join('')}</div>`;
+    if(L.doneToday){head=`Đã tập hôm nay`;btns=`<p class="mu" style="margin:6px 0 0">Buổi kế tiếp trong vòng xoay: <b style="color:#fff">${DAYS[L.next][0]}</b>. Nghỉ ngơi rồi quay lại.</p>`}
+    else if(L.tired){head=`Có thể nghỉ hôm nay`;btns=`<p class="mu" style="margin:6px 0 14px">Bạn đã tập 2 ngày liền. Lịch Infinity khuyên nghỉ khi cơ thể cần, buổi kế vẫn là ${DAYS[L.next][0]}.</p><div class="row"><button class="btn" data-act="plan" data-d="${L.next}">Vẫn tập ${DAYS[L.next][0]}</button><button class="ghost" style="background:rgba(255,255,255,.12)" data-act="planday" data-d="${L.next}">Xem bài</button></div>`}
+    else{head=`Hôm nay: ${DAYS[L.next][0]}`;btns=`<p class="mu" style="margin:6px 0 14px">${DAYS[L.next][1]} · ${DAYS[L.next][2].length} bài × ${pg.sets} set</p><div class="row"><button class="btn" data-act="plan" data-d="${L.next}">Bắt đầu</button><button class="ghost" style="background:rgba(255,255,255,.12)" data-act="planday" data-d="${L.next}">Xem bài</button></div>`}
+  }else{
+    for(let i=0;i<7;i++){const id=pg.week[i],t=L.day(i-L.di),dn=L.on(t);strip+=`<button class="wd${i===L.di?' td':''}${dn?' dn':''}"${id?` data-act="planday" data-d="${id}"`:''}><span>${WD[i]}</span><b>${id?DAYS[id][0]:'Nghỉ'}</b></button>`}
+    strip=`<div class="week">${strip}</div>`;
+    const nx=L.next,when=L.nextIn===1?'ngày mai':WDL[(L.di+L.nextIn)%7];
+    if(L.today){head=`Hôm nay: ${DAYS[L.today][0]}`;btns=`<p class="mu" style="margin:6px 0 14px">${DAYS[L.today][1]} · ${DAYS[L.today][2].length} bài</p><div class="row"><button class="btn" data-act="plan" data-d="${L.today}">Bắt đầu</button><button class="ghost" style="background:rgba(255,255,255,.12)" data-act="planday" data-d="${L.today}">Xem bài</button></div>`}
+    else{head=L.doneToday?'Đã tập hôm nay':'Hôm nay nghỉ';btns=nx?`<p class="mu" style="margin:6px 0 14px">Buổi tiếp theo: <b style="color:#fff">${DAYS[nx][0]}</b>, ${when}.</p><button class="ghost" style="background:rgba(255,255,255,.12)" data-act="plan" data-d="${nx}">Tập sớm ${DAYS[nx][0]}</button>`:''}
+  }
+  return `<section class="hero"><div class="wrap"><div class="row" style="justify-content:space-between"><span class="mu sm">${esc(pg.name)}</span><button class="ghost sm" style="background:rgba(255,255,255,.12);min-height:36px" data-act="progs">Đổi lịch</button></div><h1 style="margin-top:6px">${head}</h1>${btns}${strip}</div></section>`;
+}
+function daySheet(id){
+  const pg=plan().pg,d=DAYS[id];
+  sheet(`<div class="row" style="justify-content:space-between"><h3 style="font-size:24px">${d[0]}</h3><button class="ghost" data-act="close">Đóng</button></div><p class="mu" style="margin:6px 0 0">${d[1]}</p>
+  <div class="pick">${d[2].map(([e,n,r])=>{const x=exById(e);return `<div class="row" style="background:var(--soft);border-radius:12px;padding:10px 14px;justify-content:space-between"><span>${esc(x.name)}<br><span class="mu sm">${GN[x.g]}</span></span><b class="sm">${pg.sets||n} × ${r}${pg.rir?`<br><span class="mu">RIR ${pg.rir}</span>`:''}</b></div>`}).join('')}</div>
+  ${pg.tips?`<h3 style="margin-top:18px;font-size:18px">Nguyên tắc của lịch này</h3><ul class="sm" style="padding-left:18px">${pg.tips.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
+  <button class="btn" data-act="plan" data-d="${id}" style="width:100%;margin-top:14px">Bắt đầu ${d[0]}</button>`);
+}
+function progSheet(){
+  const cur=plan().pg.id;
+  sheet(`<div class="row" style="justify-content:space-between"><h3 style="font-size:24px">Chọn lịch tập</h3><button class="ghost" data-act="close">Đóng</button></div>
+  <div class="pick">${PROGS.map(g=>`<button data-act="setprog" data-id="${g.id}" style="display:block;${g.id===cur?'outline:2px solid var(--acc)':''}"><b>${g.name}</b>${g.id===cur?' <span class="pr">Đang dùng</span>':''}<br><span class="mu sm">${g.src}</span><br><span class="sm">${g.note}</span></button>`).join('')}</div>`);
+}
 function pickerSheet(){
   sheet(`<div class="row" style="justify-content:space-between"><h3 style="font-size:24px">Thêm bài tập</h3><button class="ghost" data-act="close">Xong</button></div>
   <input id="pq" placeholder="Tìm bài tập" style="margin-top:12px" value="${esc(pick.q)}" autocomplete="off">
@@ -389,7 +463,7 @@ function pickerSheet(){
 function plist(){
   const q=pick.q.trim().toLowerCase(),inS=new Set((S.active?.ex||[]).map(e=>e.id));
   const l=allEx().filter(x=>(pick.g==='all'||x.g===pick.g)&&(!q||x.name.toLowerCase().includes(q)));
-  $('#plist').innerHTML=l.map(x=>`<button data-act="add" data-id="${x.id}"><span>${esc(x.name)}<br><span class="mu sm">${GN[x.g]}${x.e?'':' · tự tạo'}</span></span><span style="font-weight:800;color:${inS.has(x.id)?'var(--acc)':'var(--mu)'}">${inS.has(x.id)?'Đã thêm':'+'}</span></button>`).join('')||'<p class="mu">Không tìm thấy. Bạn có thể tạo bài tập riêng bên dưới.</p>';
+  $('#plist').innerHTML=l.map(x=>`<button data-act="add" data-id="${x.id}"><span>${esc(x.name)}<br><span class="mu sm">${GN[x.g]}${x.custom?' · tự tạo':''}</span></span><span style="font-weight:800;color:${inS.has(x.id)?'var(--acc)':'var(--mu)'}">${inS.has(x.id)?'Đã thêm':'+'}</span></button>`).join('')||'<p class="mu">Không tìm thấy. Bạn có thể tạo bài tập riêng bên dưới.</p>';
 }
 
 function vLog(){
@@ -398,7 +472,7 @@ function vLog(){
   const items=[...S.workouts].reverse().map(w=>{
     const d=new Date(w.start),sets=w.ex.reduce((n,e)=>n+e.sets.length,0);
     const vol=w.ex.reduce((n,e)=>{const x=exById(e.id);return n+e.sets.reduce((m,s)=>m+(x.bw*p.bw+(+s.w||0))*(+s.r||0),0)},0);
-    return `<details><summary><b>${d.toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'numeric'})}</b><span class="sm" style="font-weight:800;color:var(--acc)">+${w.xp||0} XP</span><span class="mu sm">${dur(w.end-w.start)} · ${sets} set · ${Math.round(toU(vol)).toLocaleString('vi-VN')} ${U()}</span>${(w.prs||[]).length?`<span class="pr">${w.prs.length} kỷ lục</span>`:'<span></span>'}</summary>
+    return `<details><summary><b>${w.title?esc(w.title)+' · ':''}${d.toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'numeric'})}</b><span class="sm" style="font-weight:800;color:var(--acc)">+${w.xp||0} XP</span><span class="mu sm">${dur(w.end-w.start)} · ${sets} set · ${Math.round(toU(vol)).toLocaleString('vi-VN')} ${U()}</span>${(w.prs||[]).length?`<span class="pr">${w.prs.length} kỷ lục</span>`:'<span></span>'}</summary>
     <ul>${w.ex.map(e=>{const x=exById(e.id);return `<li><b>${esc(x.name)}</b>${(w.prs||[]).includes(e.id)?' <span class="pr">Kỷ lục</span>':''}<br><span class="mu sm">${e.sets.map(s=>fw(+s.w||0)+(x.bw?'+BW':'')+'×'+s.r).join(' · ')}</span></li>`}).join('')}</ul>
     <button class="ghost" data-act="delw" data-id="${w.id}">Xóa buổi này</button></details>`}).join('');
   return `<section class="hero"><div class="wrap"><h1>Lịch sử</h1><p class="mu" style="margin:6px 0 0">${S.workouts.length} buổi · ${Math.round(toU(stats().vol)).toLocaleString('vi-VN')} ${U()} tổng khối lượng</p></div></section><div class="wrap"><div class="wk" style="margin:16px 0 28px">${items}</div></div>`;
@@ -412,6 +486,7 @@ function vMe(){
   <label>Giới tính<select id="me-sex"><option value="m"${p.sex==='m'?' selected':''}>Nam</option><option value="f"${p.sex==='f'?' selected':''}>Nữ</option></select></label>
   <label>Cân nặng (${U()})<input id="me-bw" type="number" step="0.1" inputmode="decimal" value="${r1(toU(p.bw))}" required></label>
   <label>Đơn vị<select id="me-unit"><option value="kg"${!lb()?' selected':''}>kg</option><option value="lb"${lb()?' selected':''}>lb</option></select></label>
+  <label>Lịch tập<select id="me-prog">${PROGS.map(g=>`<option value="${g.id}"${g.id===plan().pg.id?' selected':''}>${g.name}</option>`).join('')}</select></label>
   <label>Mục tiêu buổi/tuần<select id="me-goal">${[2,3,4,5,6].map(n=>`<option${n===(p.goal||3)?' selected':''}>${n}</option>`).join('')}</select></label>
   <label>Nghỉ giữa set (giây)<select id="me-rest">${[60,90,120,150,180,240].map(n=>`<option${n===(p.rest||90)?' selected':''}>${n}</option>`).join('')}</select></label>
   </div><button class="btn" style="justify-self:start">Lưu hồ sơ</button></form>
@@ -426,7 +501,8 @@ function vMe(){
 
 /* ---------- actions ---------- */
 function startSession(ids){S.active={start:Date.now(),ex:ids.map(id=>({id,sets:mkSets(id)}))};saveActive();tab='train';render()}
-function mkSets(id){const pv=lastSets(id);const n=pv?pv.length:3;return Array.from({length:n},()=>({w:'',r:'',done:false}))}
+function startPlan(id){const pg=plan().pg;S.active={start:Date.now(),plan:id,title:DAYS[id][0],ex:DAYS[id][2].map(([e,n,r])=>({id:e,t:(pg.sets||n)+'×'+r+(pg.rir?' · RIR '+pg.rir:''),r,sets:mkSets(e,pg.sets||n)}))};saveActive();tab='train';close();render();scrollTo(0,0)}
+function mkSets(id,k){const pv=lastSets(id);const n=k||(pv?pv.length:3);return Array.from({length:n},()=>({w:'',r:'',done:false}))}
 
 function finish(){
   const a=S.active;
@@ -435,7 +511,7 @@ function finish(){
   const before=stats(),lv0=lvlOf(before.xp).L;
   const prs=ex.filter(e=>{const x=exById(e.id),b=before.best[e.id];if(!b)return false;const m=Math.max(...e.sets.map(s=>e1(x.bw*P().bw+s.w,s.r)));return m>b.v+.01}).map(e=>e.id);
   const sets=ex.reduce((n,e)=>n+e.sets.length,0),xp=50+10*sets+25*prs.length;
-  const w={kind:'w',id:'w'+a.start,start:a.start,end:Date.now(),ex,prs,xp};
+  const w={kind:'w',id:'w'+a.start,start:a.start,end:Date.now(),ex,prs,xp};if(a.plan){w.plan=a.plan;w.title=a.title}
   S.workouts.push(w);S.workouts.sort((a,b)=>a.start-b.start);S.active=null;rest=null;saveActive();saveLocal();put(w.id,w);
   const after=stats(),lv1=lvlOf(after.xp).L;
   const ups=after.groups.map(g=>{const o=before.groups.find(x=>x.g===g.g);const ti=g.top?tierOf(g.top.sc).i:-1,to=o.top?tierOf(o.top.sc).i:-1;return ti>to?`<li>${g.n}: <b style="color:${TIERS[ti][2]}">${TIERS[ti][0]}</b>${to<0?' (hạng mới)':''}</li>`:''}).join('');
@@ -458,6 +534,10 @@ document.addEventListener('click',e=>{
   else if(A==='grp'){detail=null;grpSheet(b.dataset.g)}
   else if(A==='pickex'){detail.ex=b.dataset.id;grpSheet(detail.g)}
   else if(A==='start'){const i=+b.dataset.t;startSession(i<0?[]:TPL[i][2]);if(i<0)pickerSheet()}
+  else if(A==='plan')startPlan(b.dataset.d);
+  else if(A==='planday')daySheet(b.dataset.d);
+  else if(A==='progs')progSheet();
+  else if(A==='setprog'){const g=PROGS.find(x=>x.id===b.dataset.id);saveProfile({...P(),prog:g.id,goal:g.cycle?4:g.week.filter(Boolean).length});close();render();toast('Đã chuyển sang '+g.name)}
   else if(A==='repeat'){const l=S.workouts[S.workouts.length-1];startSession(l.ex.map(e=>e.id))}
   else if(A==='picker')pickerSheet();
   else if(A==='pg'){pick.g=b.dataset.g;document.querySelectorAll('#pg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===pick.g));plist()}
@@ -500,7 +580,7 @@ document.addEventListener('submit',e=>{
   if(f.id==='obf'){const unit=$('#ob-unit').value;S.profile={unit};const bw=fromU(+$('#ob-bw').value);if(!(bw>20)){toast('Cân nặng chưa hợp lệ');S.profile=null;return}
     saveProfile({name:$('#ob-name').value.trim(),sex:$('#ob-sex').value,bw,unit,goal:3,rest:90,custom:[]});render();toast('Sẵn sàng. Vào tab Tập để bắt đầu')}
   else if(f.id==='mef'){const unit=$('#me-unit').value,bw=fromU(+$('#me-bw').value);if(!(bw>20)){toast('Cân nặng chưa hợp lệ');return}
-    saveProfile({...P(),name:$('#me-name').value.trim(),sex:$('#me-sex').value,bw,unit,goal:+$('#me-goal').value,rest:+$('#me-rest').value});render();toast('Đã lưu hồ sơ')}
+    saveProfile({...P(),name:$('#me-name').value.trim(),sex:$('#me-sex').value,bw,unit,goal:+$('#me-goal').value,prog:$('#me-prog').value,rest:+$('#me-rest').value});render();toast('Đã lưu hồ sơ')}
   else if(f.id==='cust'){const name=$('#cu-name').value.trim();if(!name)return;const c={id:'c'+Date.now(),name,g:$('#cu-g').value};const p=P();saveProfile({...p,custom:[...(p.custom||[]),c]});if(S.active){S.active.ex.push({id:c.id,sets:mkSets(c.id)});saveActive()}render();pickerSheet();toast('Đã tạo '+name)}
 });
 
